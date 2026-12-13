@@ -11,7 +11,15 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open the local address printed by Vite. Hover or tap a tile to play it. Sound starts off. Enable it in the header to hear a preview. Favorites are stored locally for that site address.
+Open the local address printed by Vite. Hover to preview motion. Click or tap a tile to open its details. Sound starts off. Enable it in the header to hear a preview. Favorites are stored locally for that site address.
+
+## Copy and export
+
+Open an icon and use **Configure** to adjust its settings for this export. Changes in the dialog leave the gallery settings untouched. **See in action** replays the preview. The larger preview uses the selected pixel size for exports.
+
+**Copy JSX** copies the selected tab. The full React component includes the import. JSX only assumes the icon is already imported. Both require the local `caeracons` package. To use the package in another React project, run `pnpm generate` in this repository first, then `pnpm add "file:../Caeracons/library"` from the other project, adjusting the path as needed.
+
+Use **Copy SVG** for standalone markup. The arrow beside it offers a data URL and SVG or PNG downloads. These formats are static. Turn off **Include background in exports** to keep the background transparent.
 
 ## Component behavior
 
