@@ -132,16 +132,16 @@ function App(){
         <label className="size"><input type="range" min="20" max="56" step="2" aria-label="Icon size" value={size} onChange={e=>setSize(+e.target.value)} style={{'--progress':(size-20)/36*100+'%'}}/>{size}px</label>
         <div className="colors">{Object.entries(colors).map(([name,c])=>
           <button key={name} title={name} aria-label={name} aria-pressed={c===color} onClick={()=>setPair([c,background])} style={{background:c,color:c}}>{c===color&&<Check size={14} strokeWidth={3} color="white"/>}</button>)}
-          <button className="custom-colors" title="Preview colors" aria-label="Preview colors" ref={paletteButton}
+          {!isGlass&&<button className="custom-colors" title="Preview colors" aria-label="Preview colors" ref={paletteButton}
             aria-expanded={editing} aria-controls="preview-colors" onClick={()=>setEditing(!editing)}>
             <Plus size={16} strokeWidth={3}/>
-          </button>
+          </button>}
         </div>
         <button className="reset" title="Reset appearance and order" aria-label="Reset appearance and order" onClick={()=>{setSize(36);setRegular(initialPair);setGlass({});setVariant('outline');setEffect('auto');setOrder(catalog)}}><RotateCcw/></button>
       </section>
       {isGlass&&<GlassColors config={glass} setConfig={setGlass} base={color} background={background}
         setBackground={bg=>setRegular(([fg])=>[fg,bg])}/>}
-      {editing&&<Palette pair={pair} apply={setPair} close={()=>{setEditing(false);paletteButton.current.focus()}}/>}
+      {!isGlass&&editing&&<Palette pair={pair} apply={setPair} close={()=>{setEditing(false);paletteButton.current.focus()}}/>}
       <div className="tabs">
         <button aria-pressed={!favorites} onClick={()=>{setFavorites(false);setPage(0)}}><LayoutGrid/>All icons <b>{catalog.length.toLocaleString('en-US')}</b></button>
         <button aria-pressed={favorites} onClick={()=>{setFavorites(true);setPage(0)}}><Heart/>Favorites <b>{saved.length}</b></button>
