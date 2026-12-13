@@ -92,8 +92,11 @@ Available presets include ring, pulse, launch, snap, spin, left, right, drop, ri
 | --- | --- |
 | `pnpm build` | Production build of the playground |
 | `pnpm test` | Desktop and mobile layouts, favorites, playback and opt-in motion in Microsoft Edge |
+| `pnpm run test:security` | SVG allowlist, public exports, browser preferences and counter limits |
 | `pnpm run test:catalog` | Unique artwork, five SVG renders per icon and stereo samples |
 | `pnpm run test:bundle` | One-icon and two-icon production bundles omit unused icons |
+
+The [Security workflow](https://github.com/Timqtzy/Caeracons/actions/workflows/security.yml) checks dependency advisories, validates generated artwork and runs the security, catalog, bundle and production build checks on pushes, pull requests and Mondays. It can also be started manually.
 
 The playground searches a compact name index and loads drawings in groups of 80. Named imports in a production build allow tree shaking. Sound is generated locally in the browser.
 
