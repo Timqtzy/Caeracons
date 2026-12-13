@@ -25,6 +25,22 @@ pnpm dev
 
 Open the local address printed by Vite. Hover to preview motion. Click or tap a tile to open its details. Sound starts off. Enable it in the header to hear a preview. Favorites are stored locally for that site address.
 
+## Website page views
+
+The gallery and docs display one shared total. Each page load or refresh that reaches the counter adds one view. Searching and changing settings do not add views. The database stores only the total. Counts start when the service goes live and can include repeat visits and automated requests.
+
+Development and preview use temporary counters. For a persistent total on a VPS, serve the built `dist/` directory and run `pnpm start:viewers` from the project root under a process manager with Node.js 24. Set `VIEWS_DB` to a writable, persistent SQLite file outside the public directory and deployment checkout. The default is `views.sqlite` in the working directory.
+
+Forward `/api/viewers` to the local service. For example, add this inside your Nginx site configuration.
+
+```nginx
+location = /api/viewers {
+    proxy_pass http://127.0.0.1:8787;
+}
+```
+
+The counter stays hidden on static hosting without this endpoint. Apps using the React package make no counting requests.
+
 ## Copy and export
 
 Open an icon and use **Configure** to adjust its settings for this export. Changes in the dialog leave the gallery settings untouched. **See in action** replays the preview. The larger preview uses the selected pixel size for exports.
