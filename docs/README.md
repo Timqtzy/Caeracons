@@ -4,33 +4,28 @@ Choose from 10,000 SVG icons. Start with a static icon, then add motion or stere
 
 ## Quick start
 
-Use **Node.js 24 and pnpm 12** to run the playground. The React library requires React 18 or later. The package is local to this repository. You don't need a CDN or an API key.
+Install **@caeracons/react** in an existing React 18+ project. Use one command for your package manager.
 
 ~~~sh
-git clone https://github.com/Timqtzy/Caeracons.git
-cd Caeracons
-pnpm install --frozen-lockfile
-pnpm dev
+pnpm add @caeracons/react
 ~~~
 
-Open the local URL printed by Vite. Search for **Bell**, click its tile and choose **See in action**. Sound starts off. Turn it on with the switch in the playground header.
+~~~sh
+npm install @caeracons/react
+~~~
 
-Installation runs `pnpm generate`. If install scripts are disabled, run that command in the repository root before starting the playground or installing the library elsewhere.
+~~~sh
+yarn add @caeracons/react
+~~~
 
 ## Install in your app
 
-Keep the generated Caeracons checkout beside your React project. From **your app's directory**, run the following command. Adjust the path if your folders are arranged differently.
-
-~~~sh
-pnpm add "file:../Caeracons/library"
-~~~
-
-The folder must be available wherever you install dependencies, including CI. For a self-contained project, copy the generated `library` directory into your app as `vendor/caeracons`, including its `generated` folder and licenses. Then run `pnpm add "file:./vendor/caeracons"`. Refresh that copy when you upgrade.
+The package includes TypeScript declarations and all 10,000 icons. Production bundlers that support tree shaking can omit unused icons. Motion and audio run locally without a CDN or API key.
 
 Use a named import. This example renders a 24 px bell and gives the button an accessible name.
 
 ~~~jsx
-import { Bell } from 'caeracons'
+import { Bell } from '@caeracons/react'
 
 export default function Notifications() {
   return (
@@ -65,7 +60,7 @@ In Next.js, put interactive examples in a client component. Keep the `'use clien
 Choose `outline`, `solid`, `duotone`, `tonal` or `glass`. Icons inherit text color unless you pass `color`. Pass a number for pixels or a CSS length such as `"1em"` to follow the surrounding text.
 
 ~~~jsx
-import { Heart, Star } from 'caeracons'
+import { Heart, Star } from '@caeracons/react'
 
 export default function Favorites() {
   return (
@@ -84,7 +79,7 @@ In the playground, use **Color** to pick icon and background colors, enter hex v
 Select Glass to reveal its dedicated color controls. The highlight is the top of the gradient and the base is the bottom. Both inherit the icon color by default. Highlight opacity runs from 0 to 1 and defaults to 0.22. The background belongs to the surrounding element or the SVG style.
 
 ~~~jsx
-import { Bell } from 'caeracons'
+import { Bell } from '@caeracons/react'
 
 export default function GlassBell() {
   return (
@@ -107,7 +102,7 @@ Set `animation` to enable motion. Use `effect` for **what happens** and `animate
 'use client'
 
 import { useState } from 'react'
-import { Bell } from 'caeracons'
+import { Bell } from '@caeracons/react'
 
 export default function RingBell() {
   const [sound, setSound] = useState(false)
@@ -176,7 +171,7 @@ Call `ref.current.play()` to trigger enabled motion and sound. The handle's `sto
 'use client'
 
 import { useRef } from 'react'
-import { Rocket, stopSound } from 'caeracons'
+import { Rocket, stopSound } from '@caeracons/react'
 
 export default function Launch() {
   const rocket = useRef(null)
@@ -207,9 +202,9 @@ For sound alone, call `playSound(Bell.icon, { volume: 0.4 })` inside a user inte
 
 ## Troubleshooting
 
-### Cannot resolve caeracons
+### Cannot resolve @caeracons/react
 
-Run `pnpm generate` from the Caeracons root, check that `library/generated/0.js` exists and reinstall the local dependency from your app. Check the relative path from the app's directory.
+Check that @caeracons/react is listed in the app’s dependencies. Run the install command in the app directory and restart the development server. For an unpublished version, install the local tarball described in the repository README.
 
 ### The icon stays still
 
@@ -224,6 +219,8 @@ Try `animate="click"` on an icon inside a button. Check `sound`, the volume and 
 Prefer named imports over a dynamic lookup on the entire package. The playground loads catalog groups of 80 for browsing. A production website using named imports can omit unused artwork. Run `pnpm run test:bundle` in this repository to inspect the one-icon and two-icon builds.
 
 ## Development and licensing
+
+To run the playground, clone [Caeracons](https://github.com/Timqtzy/Caeracons) and use Node.js 24 and pnpm 12. Run `pnpm install --frozen-lockfile` followed by `pnpm dev`.
 
 Edit `library/runtime.js` for playback and rendering, `library/types.txt` for types, and `generate.js` for catalog generation. Run `pnpm generate` after changing generator inputs. Generated entry points and declarations are overwritten.
 

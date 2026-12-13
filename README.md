@@ -1,10 +1,14 @@
 # Caeracons
 
-A React playground for 10,000 SVG icons with optional motion and stereo sound. Search by name, try five visual styles, change size and color, and save favorites in your browser.
+A React library and playground for 10,000 SVG icons with optional motion and stereo sound. Search by name, try five visual styles, change size and color, and save favorites in your browser.
 
 [Read the React guide](docs/README.md) · [Props reference](docs/README.md#props-reference) · [Troubleshooting](docs/README.md#troubleshooting)
 
 Open **Docs** in the playground for searchable instructions, copyable examples and a working sound demo. Edit `docs/README.md` to update both versions.
+
+## Install in a React app
+
+With React 18 or later, run `pnpm add @caeracons/react`, `npm install @caeracons/react` or `yarn add @caeracons/react` after publication. For an unpublished version, run `npm pack ./library` in this checkout and install the resulting archive in your app with `pnpm add /path/to/caeracons-react-0.1.0.tgz`.
 
 ## Run locally
 
@@ -21,16 +25,16 @@ Open the local address printed by Vite. Hover to preview motion. Click or tap a 
 
 Open an icon and use **Configure** to adjust its settings for this export. Changes in the dialog leave the gallery settings untouched. **See in action** replays the preview. The larger preview uses the selected pixel size for exports.
 
-**Copy JSX** copies the selected tab. The full React component includes the import. JSX only assumes the icon is already imported. Both require the local `caeracons` package. To use the package in another React project, run `pnpm generate` in this repository first, then `pnpm add "file:../Caeracons/library"` from the other project, adjusting the path as needed.
+**Copy JSX** copies the selected tab. The full React component includes the import. JSX only assumes the icon is already imported. Both require `@caeracons/react`. Use the copy button beside the install command to copy it.
 
 Use **Copy SVG** for standalone markup. The arrow beside it offers a data URL and SVG or PNG downloads. These formats are static. Turn off **Include background in exports** to keep the background transparent.
 
 ## Component behavior
 
-The playground opts into animation. The workspace components default to static and silent.
+The playground opts into animation. The React components default to static and silent.
 
 ```jsx
-import { Bell } from 'caeracons'
+import { Bell } from '@caeracons/react'
 
 export function Notifications({ soundEnabled = false }) {
   return (

@@ -19,7 +19,7 @@ export default defineConfig({
       if(!sample)throw Error('Missing RingBell example')
       const code=sample.text.replace("'use client'",'').replace('export default function','function')
       // Avoid requesting the full catalog from the unbundled dev server.
-      return source.replace('/* live example */',code.replace("from 'caeracons'","from '../library/generated/0.js'"))
+      return source.replace('/* live example */',code.replace("from '@caeracons/react'","from '../library/generated/0.js'"))
     },
     transformIndexHtml(html){
       if(!html.includes('<!--guide-->'))return
