@@ -1,3 +1,4 @@
+import {ThemeButton,useTheme} from './Theme.jsx'
 import PageViews from './PageViews.jsx'
 import React, {useEffect, useRef, useState} from 'react'
 import {createRoot} from 'react-dom/client'
@@ -69,7 +70,9 @@ function App(){
   const [effect,setEffect]=useState('auto')
   const [variant,setVariant]=useState('outline')
   const [size,setSize]=useState(36)
-  const [regular,setRegular]=useState(initialPair)
+  const theme=useTheme()
+  const [customPair,setRegular]=useState(null)
+  const regular=customPair??(theme.dark?['#fafafa','#151515']:initialPair)
   const [glass,setGlass]=useState({})
   const isGlass=variant==='glass'
   const pair=isGlass?[glass.base??regular[0],regular[1]]:regular
@@ -119,6 +122,7 @@ function App(){
       <a className="active-link" href="/" aria-current="page">Icons</a>
       <a className="docs-link" href="/docs/">Docs</a>
       <a className="repo-link" href="https://github.com/Timqtzy/Caeracons" target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={15}/></a>
+      <ThemeButton {...theme}/>
       <button className="sound" aria-pressed={sound} onClick={toggleSound}>
         {sound?<Volume2/>:<VolumeX/>}Sound {sound?'on':'off'}<i/>
       </button>
@@ -149,10 +153,10 @@ function App(){
           aria-expanded={editing} aria-controls="preview-colors" onClick={()=>setEditing(!editing)}>
           <i style={{background:color}}/>Color<ChevronDown size={16}/>
         </button>}
-        <button className="reset" title="Reset appearance and order" aria-label="Reset appearance and order" onClick={()=>{setSize(36);setRegular(initialPair);setGlass({});setVariant('outline');setEffect('auto');setOrder(catalog)}}><RotateCcw/></button>
+        <button className="reset" title="Reset appearance and order" aria-label="Reset appearance and order" onClick={()=>{setSize(36);setRegular(null);setGlass({});setVariant('outline');setEffect('auto');setOrder(catalog)}}><RotateCcw/></button>
       </section>
       {isGlass&&<GlassColors config={glass} setConfig={setGlass} base={color} background={background}
-        setBackground={bg=>setRegular(([fg])=>[fg,bg])}/>}
+        setBackground={bg=>setRegular([regular[0],bg])}/>}
       {!isGlass&&editing&&<Palette pair={pair} apply={setRegular} close={()=>{setEditing(false);paletteButton.current.focus()}}/>}
       <div className="collection-bar">
       <div className="tabs">
@@ -169,7 +173,7 @@ function App(){
       {!visible.length&&<div className="empty">{favorites&&!saved.length?'Tap the heart on an icon to save it here.':'No icons found.'}
         <button onClick={()=>{setFavorites(false);setQuery('');setPage(0)}}>Show all icons</button></div>}
     </main>
-    {selection&&<Details selection={selection} initial={{variant,color,background,size,effect,sound,glass}}
+    {selection&&<Details selection={selection} initial={{variant,color,background,include:!!customPair&&background!=='#ffffff',size,effect,sound,glass}}
       onClose={()=>setSelection(null)}/>}
   </>
 }

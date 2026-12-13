@@ -73,7 +73,7 @@ export default function Palette({pair,apply,close}){
   return <section className="palette" id="preview-colors" aria-label="Preview colors">
     <div className="color-head">
       <h2>Preview colors</h2>
-      <button onClick={()=>apply(initialPair)}><RotateCcw size={14}/>Reset colors</button>
+      <button onClick={()=>apply(null)}><RotateCcw size={14}/>Reset colors</button>
       <button aria-label="Close preview colors" onClick={close}><X size={16}/></button>
     </div>
     <div className="color-row">

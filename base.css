@@ -1,6 +1,17 @@
 @font-face{font-family:Geist;src:url('@fontsource-variable/geist/files/geist-latin-wght-normal.woff2');font-weight:100 900;font-display:swap}
-:root{color-scheme:light;accent-color:#111}
-::selection{background:#171717;color:white}
+:root{
+  --page:#fff;--ink:#111;--line:#e5e5e5;--muted:#686868;--body:#444;
+  --panel:#fafafa;--soft:#f3f3f3;--hover:#eaeaea;--strong:#333;
+  background:var(--page);color:var(--ink);accent-color:var(--ink)
+}
+:root[data-theme=dark]{
+  --page:#0a0a0a;--ink:#fafafa;--line:#303030;--muted:#a3a3a3;--body:#d4d4d4;
+  --panel:#151515;--soft:#212121;--hover:#303030;--strong:#ddd
+}
+[data-theme=dark] header img,[data-theme=dark] .hero img{filter:invert(1)}
+header button.theme-toggle{display:grid;place-items:center;padding:0;width:34px;height:34px;flex:none;background:transparent;color:var(--ink);border-radius:8px;cursor:pointer}
+header button.theme-toggle:hover{background:var(--soft)}
+::selection{background:var(--ink);color:var(--page)}
 :focus-visible{outline:2px solid #777;outline-offset:3px}
 
-.page-views{display:flex;align-items:center;gap:6px;color:#666;font:500 12px/1.5 Geist,Arial,sans-serif;margin-top:8px;font-variant-numeric:tabular-nums}
+.page-views{display:flex;align-items:center;gap:6px;color:var(--muted);font:500 12px/1.5 Geist,Arial,sans-serif;margin-top:8px;font-variant-numeric:tabular-nums}

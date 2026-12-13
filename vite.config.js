@@ -1,3 +1,4 @@
+import {initializeTheme} from './theme-init.js'
 import {defineConfig} from 'vite'
 import {readFileSync} from 'node:fs'
 import {resolve} from 'node:path'
@@ -25,7 +26,9 @@ export default defineConfig({
       return source.replace('/* live example */',code.replace("from '@caeracons/react'","from '../library/generated/0.js'"))
     },
     transformIndexHtml(html){
-      if(!html.includes('<!--guide-->'))return
+      // Set the color scheme before the first paint on both pages.
+      html=html.replace('<head>', '<head><script>('+initializeTheme.toString()+')()</script>')
+      if(!html.includes('<!--guide-->'))return html
       const [intro,...sections]=markdown().split(/^## /m)
       const links=[]
       const body=sections.map(section=>{

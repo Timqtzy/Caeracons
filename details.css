@@ -1,35 +1,35 @@
 body:has(.details[open]){overflow:hidden}
-.details{padding:0;width:min(760px,94vw);max-width:none;max-height:92dvh;border:0;border-radius:12px;color:inherit;box-shadow:0 22px 90px #0003}
+.details{background:var(--page);padding:0;width:min(760px,94vw);max-width:none;max-height:92dvh;border:0;border-radius:12px;color:inherit;box-shadow:0 22px 90px #0003}
 .details::backdrop{background:#0007;backdrop-filter:blur(4px)}
 .detail-inner{padding:24px}
 .detail-head,.detail-buttons,.detail-meta,.snippet-head,.detail-foot,.split-export{display:flex;align-items:center;gap:8px}
 .detail-head h2{font-size:24px;letter-spacing:-.04em;overflow-wrap:anywhere;margin:0 auto 0 0;line-height:1.2}
-.details button,.details summary{font-size:14px;font-weight:550;color:inherit;border-radius:8px;background:#f5f5f5;padding:10px 13px;cursor:pointer}
+.details button,.details summary{font-size:14px;font-weight:550;color:inherit;border-radius:8px;background:var(--soft);padding:10px 13px;cursor:pointer}
 .detail-head button{padding:9px}
-.details button:hover,.details summary:hover,.detail-head button[aria-pressed=true]{color:var(--ink);background:#eaeaea}
+.details button:hover,.details summary:hover,.detail-head button[aria-pressed=true]{color:var(--ink);background:var(--hover)}
 .detail-main{display:grid;grid-template-columns:195px 1fr;gap:24px;align-items:center;margin:20px 0}
 .details .artboard{height:190px;border-radius:12px;border:1px solid #8882;overflow:hidden;background-image:radial-gradient(#0002 1px, transparent 1px);background-size:14px 14px}
 .detail-meta,.detail-buttons,.detail-foot{flex-wrap:wrap}
-.detail-meta b{padding:5px 10px;color:#525252;font-size:13px;text-transform:capitalize}
+.detail-meta b{padding:5px 10px;color:var(--body);font-size:13px;text-transform:capitalize}
 .detail-meta b:nth-child(2){text-transform:none}
 .detail-buttons{margin:18px 0}
-.details .primary{background:var(--ink);color:white}
-.details .primary:hover{background:#333333}
+.details .primary{background:var(--ink);color:var(--page)}
+.details .primary:hover{background:var(--strong)}
 .split-export{gap:0}
-.split-export>button{border-radius:8px 0 0 11px;border-right:1px solid #ddd}
+.split-export>button{border-radius:8px 0 0 11px;border-right:1px solid var(--line)}
 .split-export details{position:relative}
 .split-export summary{display:grid;place-items:center;width:34px;height:39px;padding:0;border-radius:0 11px 11px 0;list-style:none}
 .split-export summary::-webkit-details-marker{display:none}
-.export-menu{position:absolute;top:45px;right:0;background:white;box-shadow:0 6px 28px #0002;padding:6px;border:1px solid var(--line);border-radius:12px;width:177px;z-index:1}
-.export-menu button{width:100%;justify-content:flex-start;background:white}
+.export-menu{position:absolute;top:45px;right:0;background:var(--page);box-shadow:0 6px 28px #0002;padding:6px;border:1px solid var(--line);border-radius:12px;width:177px;z-index:1}
+.export-menu button{width:100%;justify-content:flex-start;background:var(--page)}
 .details label{padding:0;height:auto;box-shadow:none;border:none;font-size:13px;gap:7px}
 .details input[type=checkbox]{accent-color:var(--ink);width:16px;height:16px;margin:0}
 .detail-note,.detail-foot{font-size:13px;color:var(--muted);margin-top:10px}
 .detail-foot{justify-content:space-between}
 .detail-foot [role=status]{color:var(--ink);font-weight:550}
-.detail-edit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;background:#fafafa;padding:15px;margin-bottom:16px;border-radius:12px}
+.detail-edit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;background:var(--panel);padding:15px;margin-bottom:16px;border-radius:12px}
 .detail-edit label:not(.include){display:grid;gap:5px;grid-template-columns:1fr;min-width:0}
-.detail-edit select,.detail-edit input:not([type=checkbox]){padding:5px;background:white;width:100%;height:35px;border:1px solid #ddd;border-radius:8px;text-transform:capitalize;min-width:0;cursor:pointer}
+.detail-edit select,.detail-edit input:not([type=checkbox]){padding:5px;background:var(--page);width:100%;height:35px;border:1px solid var(--line);border-radius:8px;text-transform:capitalize;min-width:0;cursor:pointer}
 .detail-edit input[type=range]{appearance:auto;padding:0}
 .snippet{border-radius:12px;overflow:hidden;background:#171717;color:#fafafa}
 .snippet-head{padding:9px 12px;background:#242424;gap:2px}

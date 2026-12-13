@@ -1,7 +1,14 @@
+import {ThemeButton,useTheme} from '../Theme.jsx'
 import PageViews from '../PageViews.jsx'
 import React from 'react'
 import {createRoot} from 'react-dom/client'
 /* live example */
+
+function DocsTheme(){
+  const theme=useTheme()
+  return <ThemeButton {...theme}/>
+}
+createRoot(document.getElementById('theme-control')).render(<DocsTheme/>)
 
 createRoot(document.getElementById('ring-demo')).render(<RingBell/>)
 createRoot(document.getElementById('page-views')).render(<PageViews/>)

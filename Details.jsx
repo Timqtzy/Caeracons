@@ -54,7 +54,7 @@ export default function Details({selection,initial,onClose}){
   const [full,setFull]=useState(true)
   const [status,setStatus]=useState('')
   const [manual,setManual]=useState('')
-  const [settings,setSettings]=useState({...initial,trigger:'hover',include:initial.background!=='#ffffff'})
+  const [settings,setSettings]=useState({...initial,trigger:'hover'})
   const {variant,color,background,size,effect,trigger,sound,glass,include}=settings
   const update=patch=>{setSettings(prev=>({...prev,...patch}));setManual('');setStatus('')}
   const props={size,variant,color,glass:variant==='glass'?{highlight:glass.highlight??color,base:color,opacity:glass.opacity??.22}:undefined,
