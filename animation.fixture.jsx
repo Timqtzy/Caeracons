@@ -3,7 +3,7 @@ import {createRoot} from 'react-dom/client'
 import {Bell} from 'caeracons'
 
 createRoot(document.getElementById('root')).render(<>
-  <button><Bell />Default</button>
-  <button><Bell animation={true} />Animated</button>
+  <button><Bell effect="spin" />Default</button>
+  <button><Bell animation={true} effect="bounce" duration={750} />Animated</button>
   <button><Bell sound animate="click" />Sound only</button>
 </>)

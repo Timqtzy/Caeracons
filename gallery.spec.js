@@ -71,6 +71,7 @@ test('animation requires explicit opt-in and sound works alone', async ({page}) 
   await page.getByText('Animated').hover()
   expect((await counts())[0]).toBeGreaterThan(0)
   expect((await counts())[1]).toBe(1)
+  expect(await page.getByText('Animated').locator('svg').evaluate(el=>el.getAnimations()[0].effect.getTiming().duration)).toBe(750)
 })
 
 test('catalog loads one group initially and supports the last page',async({page})=>{
@@ -85,4 +86,31 @@ test('catalog loads one group initially and supports the last page',async({page}
   expect(files.size).toBe(2)
   await page.locator('.tile').first().click()
   expect(await page.evaluate(()=>document.querySelector('.tile svg').getAnimations().length)).toBeGreaterThan(0)
+})
+
+test('effect selector applies each preset and respects reduced motion',async({page})=>{
+  await page.goto('/')
+  const selector=page.getByLabel('Animation effect')
+  const bell=page.locator('[data-icon="bell"]')
+  await expect(bell).toBeVisible()
+  const options=await selector.locator('option').evaluateAll(nodes=>nodes.map(n=>n.value))
+  expect(options).toHaveLength(20)
+  const preview=()=>bell.evaluate(svg=>{
+    svg.closest('button').click()
+    return svg.getAnimations()[0]?.effect.getKeyframes().map(k=>k.transform)??[]
+  })
+  const sequences=new Set()
+  for(const value of options.filter(v=>v!=='none'&&v!=='auto')){
+    await selector.selectOption(value)
+    const frames=await preview()
+    expect(frames.length).toBeGreaterThan(1)
+    sequences.add(JSON.stringify(frames))
+  }
+  expect(sequences.size).toBe(18)
+  await selector.selectOption('none')
+  expect(await preview()).toEqual([])
+  await page.locator('.reset').click()
+  await expect(selector).toHaveValue('auto')
+  await page.emulateMedia({reducedMotion:'reduce'})
+  expect(await preview()).toEqual([])
 })
