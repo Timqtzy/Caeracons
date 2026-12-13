@@ -2,6 +2,10 @@
 
 A React playground for 10,000 SVG icons with optional motion and stereo sound. Search by name, try five visual styles, change size and color, and save favorites in your browser.
 
+[Read the React guide](docs/README.md) · [Props reference](docs/README.md#props-reference) · [Troubleshooting](docs/README.md#troubleshooting)
+
+Open **Docs** in the playground for searchable instructions, copyable examples and a working sound demo. Edit `docs/README.md` to update both versions.
+
 ## Run locally
 
 Use Node.js 24 and pnpm 12. From the repository root, run
