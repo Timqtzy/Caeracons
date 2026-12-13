@@ -1,0 +1,19 @@
+import type {ForwardRefExoticComponent, RefAttributes, SVGProps} from 'react'
+export type Variant = 'outline'|'solid'|'duotone'|'tonal'|'glass'
+export interface IconData { id:string; name:string; body:string; solid:string|null; stroke:boolean }
+export interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'onPlay'> {
+  animation?:boolean
+  animate?:'hover'|'click'|'mount'|'none'
+  sound?:boolean
+  volume?:number
+  variant?:Variant
+  size?:number|string
+  title?:string
+  onPlay?:()=>void
+}
+export interface IconHandle {play():void; stop():void; readonly element:SVGSVGElement|null}
+export type IconComponent = ForwardRefExoticComponent<IconProps & RefAttributes<IconHandle>> & {icon:IconData}
+export declare const VARIANTS: Variant[]
+export declare function playSound(icon:Pick<IconData,'id'>,options?:{volume?:number}):void
+export declare function stopSound():void
+

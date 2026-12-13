@@ -9,3 +9,7 @@ playwright-report/
 *.log
 .pnpm-store/
 coverage/
+
+library/generated/
+library/catalog.json
+public/LICENSE-*.txt

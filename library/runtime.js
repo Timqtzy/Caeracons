@@ -1,0 +1,119 @@
+'use client'
+import {createElement as h,forwardRef,useEffect,useRef,useImperativeHandle,useId,useCallback} from 'react'
+
+export const VARIANTS=['outline','solid','duotone','glass','tonal']
+const profiles=[
+  [/bell|alarm|phone|clock|notification/,['rotate(0)','rotate(24deg)','rotate(-20deg)','rotate(13deg)','rotate(-7deg)','rotate(0)'],740,0,0.55,'50% 15%'],
+  [/heart|pulse|health|medical/,['scale(1)','scale(1.24)','scale(.96)','scale(1.14)','scale(1)'],130,-45,.45],
+  [/rocket|plane|send|flight|airplane/,['none','translate(-6%,6%)','translate(23%,-23%)','none'],210,560,.54],
+  [/camera|flash|lightning|bolt|photo/,['none','scale(.84)','scale(1.12)','none'],1250,-850,.24],
+  [/spin|rotate|cycle|fan|refresh|settings|cog|gear|loader|wheel|windmill/,['rotate(0deg)','rotate(360deg)'],330,320,.68],
+  [/left|back|undo/,['none','translateX(-20%)','translateX(5%)','none'],540,-240,.35],
+  [/right|forward|redo|truck|bus|car-/,['none','translateX(20%)','translateX(-5%)','none'],300,300,.36],
+  [/down|download|drop|rain/,['none','translateY(20%)','translateY(-5%)','none'],620,-340,.4],
+  [/up|upload|balloon|cloud|bird/,['none','translateY(-24%)','translateY(4%)','none'],300,360,.42],
+  [/music|headphone|audio|speaker|microphone/,['none','rotate(-9deg) scale(1.1)','rotate(9deg)','none'],440,50,.48],
+  [/star|diamond|spark|gift|confetti|trophy/,['none','scale(.8) rotate(-14deg)','scale(1.2) rotate(12deg)','none'],880,400,.51],
+  [/leaf|tree|flower|plant|feather|wind/,['none','rotate(17deg)','rotate(-12deg)','none'],480,-120,.7,'50% 95%'],
+  [/lock|key|shield|door|safe/,['none','translateX(-7%)','translateX(7%)','translateX(-3%)','none'],215,-100,.28],
+  [/file|book|mail|message|folder|note/,['none','perspective(100px) rotateY(-40deg)','perspective(100px) rotateY(12deg)','none'],520,100,.38],
+  [/face|mood|animal|dog|cat|ghost|emoji|robot/,['none','rotate(-13deg)','rotate(11deg)','none'],335,200,.48],
+  [/./,['none','translateY(-15%) scale(1.08)','scale(1.08,.92)','none'],370,115,.42],
+  [/./,['none','rotate(-10deg) scale(.93)','rotate(8deg) scale(1.07)','none'],520,-190,.36],
+  [/./,['none','scale(.82)','scale(1.16)','none'],280,210,.33]
+]
+function cue(id){
+  let seed=17
+  for(const c of id) seed=(Math.imul(seed,31)+c.charCodeAt(0))>>>0
+  const index=profiles.findIndex(([pattern])=>pattern.test(id))
+  const group=index<15?index:15+seed%3
+  const [,frames,freq,sweep,seconds,origin='center']=profiles[group]
+  return {group,frames,origin,seconds:seconds*(.9+seed%201/1000),freq:freq*(.92+seed%161/1000),sweep,seed}
+}
+
+let audio,voice
+export function stopSound(){
+  if(voice){voice.stop();voice=null}
+}
+export function playSound({id},{volume=.55}={}){
+  if(!globalThis.AudioContext || volume<=0)return
+  audio??=new AudioContext()
+  if(audio.state==='suspended') audio.resume().catch(()=>{})
+  stopSound()
+  const {group,freq,sweep,seconds,seed}=cue(id)
+  const rate=audio.sampleRate
+  const buffer=audio.createBuffer(2,Math.ceil(seconds*rate),rate)
+  const left=buffer.getChannelData(0),right=buffer.getChannelData(1)
+  let phase=0,random=seed
+  for(let i=0;i<left.length;i++){
+    const u=i/left.length
+    const t=group===1||group===9 ? u*2%1 : u
+    const pitch=group===9 && u>.5 ? 1.5:1
+    phase+=2*Math.PI*(freq+sweep*u)*pitch/rate
+    const envelope=Math.min(1,t*80)*Math.exp(-4*t)*(1-t)
+    random=(Math.imul(random,1664525)+1013904223)>>>0
+    const noise=random/2147483648-1
+    const tone=Math.sin(phase)+.3*Math.sin(phase*(group===0?2.71:2.01))
+    const sample=.24*Math.min(1,volume)*envelope*(group===3?noise:group===2?.55*noise+.45*tone:tone)
+    const pan=group===5?.35-u*.7:group===6?u*.7-.35:.18*Math.sin(u*6.28)
+    left[i]=sample*(1-pan)
+    right[i]=sample*(1+pan)
+  }
+  const source=audio.createBufferSource()
+  source.buffer=buffer
+  source.connect(audio.destination)
+  source.onended=()=>{source.disconnect();if(voice===source)voice=null}
+  voice=source
+  source.start()
+}
+
+export function createIcon(data){
+  const icon={...data,name:data.id[0].toUpperCase()+data.id.slice(1).replaceAll('-',' ')}
+  const Icon=forwardRef(function CaeraIcon({
+    size=24,variant='outline',animation=false,animate='hover',sound=false,volume,title,onPlay,...props
+  },ref){
+    const svg=useRef(null),motion=useRef(null)
+    const uid='caera'+useId().replace(/[^a-zA-Z0-9_-]/g,'')
+    const stop=useCallback(()=>{motion.current?.cancel();motion.current=null},[])
+    const play=useCallback(()=>{
+      if(sound)playSound(icon,{volume})
+      if(animation===true && svg.current && !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+        stop()
+        const {frames,origin,seconds}=cue(icon.id)
+        motion.current=svg.current.animate(frames.map(transform=>({transform,transformOrigin:origin})),{duration:seconds*1000,easing:'ease-in-out'})
+      }
+      if(animation||sound)onPlay?.()
+    },[animation,sound,volume,stop,onPlay])
+    useImperativeHandle(ref,()=>({play,stop,get element(){return svg.current}}),[play,stop])
+    const last=useRef(play)
+    last.current=play
+    useEffect(()=>{
+      if(!animation)stop()
+      if(!(animation||sound)||animate==='none')return
+      const target=svg.current.closest('button,a,label,[role=button]')||svg.current
+      const run=e=>{if(e?.type!=='focusin'||target.matches(':focus-visible'))last.current()}
+      if(animate==='mount'){
+        const frame=requestAnimationFrame(run)
+        return ()=>cancelAnimationFrame(frame)
+      }
+      const events=animate==='click'?['click']:['pointerenter','focusin']
+      events.forEach(e=>target.addEventListener(e,run))
+      return ()=>events.forEach(e=>target.removeEventListener(e,run))
+    },[animate,animation,sound,stop])
+    useEffect(()=>stop,[stop])
+    const gradient=variant==='glass'||variant==='duotone'||variant==='tonal'
+    const opacity=variant==='glass'?.22:variant==='duotone'?.42:.64
+    const split=variant==='duotone'?'50%':'0%'
+    const defs=gradient?'<defs><linearGradient id="'+uid+'" x2="0" y2="1"><stop offset="'+split+'" stop-color="currentColor" stop-opacity="'+opacity+'"/><stop offset="'+(variant==='duotone'?split:'100%')+'" stop-color="currentColor"/></linearGradient></defs>':''
+    let body=(variant!=='outline'&&icon.solid)||icon.body
+    if(variant==='solid'&&!icon.solid&&icon.stroke)body=body.replaceAll('stroke-width="2"','stroke-width="2.8"')
+    if(variant==='outline'&&!icon.stroke)body=body.replaceAll('fill="currentColor"','fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round"')
+    if(gradient)body=body.replaceAll('currentColor','url(#'+uid+')')
+    return h('svg',{xmlns:'http://www.w3.org/2000/svg',viewBox:'0 0 24 24',width:size,height:size,
+      'data-variant':variant,'data-icon':icon.id,...(title?{role:'img','aria-label':title}:{'aria-hidden':true}),
+      ...props,ref:svg,dangerouslySetInnerHTML:{__html:defs+body}})
+  })
+  Icon.icon=icon
+  Icon.displayName=icon.name
+  return Icon
+}
