@@ -1,0 +1,74 @@
+import {test,expect} from '@playwright/test'
+
+test('motion, stereo playback and mute',async({page})=>{
+  await page.addInitScript(()=>{
+    window.sounds=0
+    const start=AudioBufferSourceNode.prototype.start
+    AudioBufferSourceNode.prototype.start=function(...args){
+      if(this.buffer.numberOfChannels===2 && this.buffer.getChannelData(0).some(x=>Math.abs(x)>.001))window.sounds++
+      return start.apply(this,args)
+    }
+  })
+  await page.goto('/')
+  await expect(page.locator('.tile')).toHaveCount(80)
+  await page.screenshot({path:'test-results/desktop.png'})
+  await page.locator('.tile').first().hover()
+  expect(await page.evaluate(()=>document.getAnimations().length)).toBeGreaterThan(0)
+  const count=()=>page.evaluate(()=>window.sounds)
+  expect(await count()).toBe(0)
+  await page.locator('.sound').click()
+  await expect.poll(count).toBe(1)
+  await page.getByLabel('Play Rocket').hover()
+  await expect.poll(count).toBe(2)
+  await page.locator('.sound').click()
+  await page.getByLabel('Play Bell').click()
+  expect(await count()).toBe(2)
+})
+
+test('mobile search, styles and favorites',async({page})=>{
+  await page.setViewportSize({width:390,height:844})
+  await page.goto('/')
+  await expect(page.locator('.tile')).toHaveCount(80)
+  await page.screenshot({path:'test-results/mobile.png'})
+  expect(await page.evaluate(()=>document.body.scrollWidth)).toBe(390)
+  for(const variant of ['solid','duotone','glass','tonal','outline']){
+    await page.locator('select').selectOption(variant)
+    await expect(page.locator('[data-variant='+variant+']')).toHaveCount(80)
+  }
+  await page.getByPlaceholder('Search icons...').fill('Rocket')
+  await expect(page.locator('.tile')).toHaveCount(1)
+  await page.getByLabel('Save Rocket').click()
+  await page.reload()
+  await page.getByText('Favorites').click()
+  await expect(page.locator('.tile')).toHaveText('Rocket')
+})
+
+test('animation requires explicit opt-in and sound works alone', async ({page}) => {
+  await page.route('**/animation-test', route => route.fulfill({
+    contentType:'text/html',
+    body:'<div id="root"></div><script type="module" src="/animation.fixture.jsx"></script>'
+  }))
+  await page.addInitScript(() => {
+    window.motion = window.audio = 0
+    const animate = Element.prototype.animate
+    Element.prototype.animate = function(...args) {
+      window.motion++
+      return animate.apply(this,args)
+    }
+    const start = AudioBufferSourceNode.prototype.start
+    AudioBufferSourceNode.prototype.start = function(...args) {
+      window.audio++
+      return start.apply(this,args)
+    }
+  })
+  await page.goto('/animation-test')
+  const counts = () => page.evaluate(()=>[window.motion,window.audio])
+  await page.getByText('Default').hover()
+  await page.getByText('Default').click()
+  expect(await counts()).toEqual([0,0])
+  await page.getByText('Sound only').click()
+  await expect.poll(counts).toEqual([0,1])
+  await page.getByText('Animated').hover()
+  expect((await counts())[0]).toBeGreaterThan(0)
+  expect((await counts())[1]).toBe(1)
+})
