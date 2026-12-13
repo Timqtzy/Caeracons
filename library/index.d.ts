@@ -11,7 +11,7 @@ export interface GlassConfig {
   /** Highlight opacity from 0 to 1. Defaults to 0.22. */
   opacity?:number
 }
-export interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'onPlay'> {
+export interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'onPlay'|'ref'> {
   animation?:boolean
   effect?:AnimationEffect
   /** Motion length in milliseconds. Defaults to the preset timing. */

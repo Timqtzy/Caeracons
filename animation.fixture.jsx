@@ -1,6 +1,6 @@
 import React from 'react'
 import {createRoot} from 'react-dom/client'
-import {Bell} from 'caeracons'
+import {Bell} from '@caeracons/react'
 
 createRoot(document.getElementById('root')).render(<>
   <button><Bell effect="spin" />Default</button>

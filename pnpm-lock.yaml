@@ -175,12 +175,12 @@ importers:
 
   .:
     dependencies:
+      '@caeracons/react':
+        specifier: workspace:*
+        version: link:library
       '@fontsource-variable/geist':
         specifier: ^5.3.1
         version: 5.3.1
-      caeracons:
-        specifier: workspace:*
-        version: link:library
       lucide-react:
         specifier: ^1.91.0
         version: 1.91.0(react@19.3.1)

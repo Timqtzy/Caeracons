@@ -1,8 +1,7 @@
 {
-  "name": "caeracons",
+  "name": "@caeracons/react",
   "version": "0.1.0",
   "type": "module",
-  "private": true,
   "license": "MIT",
   "sideEffects": false,
   "exports": {
@@ -13,5 +12,39 @@
   },
   "peerDependencies": {
     "react": ">=18"
+  },
+  "description": "10,000 tree-shakable React SVG icons with optional animation and stereo sound.",
+  "keywords": [
+    "react",
+    "icons",
+    "svg",
+    "animation",
+    "sound",
+    "typescript"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Timqtzy/Caeracons.git",
+    "directory": "library"
+  },
+  "homepage": "https://github.com/Timqtzy/Caeracons#readme",
+  "bugs": {
+    "url": "https://github.com/Timqtzy/Caeracons/issues"
+  },
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "runtime.js",
+    "generated/*.js",
+    "LICENSE*.txt"
+  ],
+  "scripts": {
+    "prepack": "cd .. && node generate.js"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   }
 }

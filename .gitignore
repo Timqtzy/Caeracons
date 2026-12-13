@@ -13,3 +13,5 @@ coverage/
 library/generated/
 library/catalog.json
 public/LICENSE-*.txt
+
+*.tgz

@@ -9,7 +9,7 @@ for (const expected of [['bell'], ['bell','heart']]) {
     plugins:[{
       name:'sample-website',
       resolveId(id){ if(id==='sample.js') return process.cwd()+'/sample.js' },
-      load(id){ if(id.endsWith('/sample.js')) return 'import {'+names+'} from "caeracons"; window.used = ['+names+']' }
+      load(id){ if(id.endsWith('/sample.js')) return 'import {'+names+'} from "@caeracons/react"; window.used = ['+names+']' }
     }],
     build:{write:false, rolldownOptions:{input:'sample.js', external:['react']}}
   })
