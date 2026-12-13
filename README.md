@@ -73,3 +73,7 @@ The install script runs `pnpm generate` automatically. If lifecycle scripts are 
 The generator combines [Tabler Icons](https://github.com/tabler/tabler-icons) and [Material Design Icons](https://github.com/Templarian/MaterialDesign). See the license files under `library/`, also copied into production builds. Native alternate shapes are used where available. Other styles use generated stroke, weight and gradient treatments.
 
 Animation and stereo audio use 18 shared profiles with timing and pitch derived from the icon name. Reduced motion disables animation independently of sound. No external icon service or audio files are required.
+
+## License
+
+Caeracons code is available under the [MIT License](LICENSE). The bundled icon artwork retains its original [Tabler](library/LICENSE-tabler.txt) and [Material Design Icons](library/LICENSE-mdi.txt) terms, including the [Apache 2.0 license](library/LICENSE-Apache-2.0.txt) where applicable.
