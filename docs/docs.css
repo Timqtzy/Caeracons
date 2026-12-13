@@ -1,0 +1,60 @@
+@font-face{font-family:Nunito;src:url('@fontsource-variable/nunito-sans/files/nunito-sans-latin-wght-normal.woff2');font-weight:200 1000;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;color:#262433;background:white;font:550 16px/1.65 Nunito,sans-serif}
+header{position:sticky;top:0;z-index:2;background:white;border-bottom:1px solid #eceaf3}
+header div,main{width:min(1120px,91%);margin:auto}
+header div,.brand,.code-header,#ring-demo>div,#ring-demo button,#ring-demo label{display:flex;align-items:center;gap:10px}
+header div{height:72px;gap:16px}
+a{color:#6345d1;text-underline-offset:3px}
+header a,aside a{text-decoration:none}
+.brand{font-size:24px;letter-spacing:-1px;color:#211f33;font-weight:950}
+header span,.back{font-weight:800;font-size:14px}
+header span{border-left:1px solid #ddd9ec;color:#69677a;padding-left:16px}
+.back{margin-left:auto}
+main{display:grid;grid-template-columns:235px minmax(0,756px);gap:clamp(32px,6vw,86px);padding:42px 0 100px}
+aside{position:sticky;top:100px;align-self:start;max-height:calc(100dvh - 115px);overflow:auto;font-size:14px;font-weight:750}
+input,button{font:inherit;accent-color:#7252e9}
+input[type=search]{width:100%;border:1px solid #dcd8ea;background:#faf9fd;border-radius:11px;padding:10px 14px;color:inherit}
+nav{margin:16px 0;border-bottom:1px solid #eceaf3;padding-bottom:16px}
+nav a:not([hidden]),.repo{display:block;color:#625f74;padding:8px 12px;border-radius:9px}
+nav a:hover,nav a[aria-current],.repo:hover{color:#6444d9;background:#f1edff}
+.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.13em;color:#7051dc;font-weight:900}
+h1,h2,h3{line-height:1.2;letter-spacing:-.035em;font-weight:900}
+h1{font-size:clamp(32px,4vw,46px);margin:8px 0}
+article>p{font-size:18px;color:#625e78;margin:12px 0}
+section{border-top:1px solid #eae8f1;margin-top:32px;padding-top:30px;scroll-margin-top:66px}
+h2{font-size:28px;margin:0 0 14px}
+h3{font-size:21px;margin:28px 0 8px}
+p,li,td{color:#49465c;overflow-wrap:anywhere}
+li{margin:6px 0}
+ul,ol{padding-left:24px}
+code{font:500 .9em/1.6 Consolas,monospace;color:#593cbd;background:#f3f0fc;padding:2px 5px;border-radius:5px}
+.code-header{justify-content:space-between;background:#332f48;color:#ded8ff;padding:8px 15px 8px 20px;border-radius:14px 14px 0 0;font-size:13px;font-weight:800;margin-top:18px}
+button{border:0;color:white;background:#6b4add;cursor:pointer;padding:8px 14px;border-radius:9px;font-weight:800}
+.code-header button{background:#4e4869;padding:5px 11px}
+button:hover{background:#5537be}
+pre{background:#221f34;border-radius:0 0 14px 14px;margin:0 0 20px;padding:18px 20px;overflow:auto}
+pre code{color:#f1ecff;background:none;padding:0}
+.table{overflow:auto;border-radius:12px;border:1px solid #e7e4ee}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:10px 14px;text-align:left;vertical-align:top}
+th{background:#f6f4fc}
+td{border-top:1px solid #e7e4ee}
+td:first-child{font-weight:750}
+#ring-demo>div{background:#f3efff;padding:18px;gap:20px;border-radius:14px;flex-wrap:wrap}
+#ring-demo label{gap:5px;font-size:14px}
+.filtering article>p,.filtering h1{display:none}
+#results:not(:empty){margin-top:12px;font-weight:800}
+@media(max-width:760px){
+ header div{height:60px;gap:9px}
+ .brand{font-size:19px;gap:5px}
+ .brand img{width:29px}
+ header span{padding-left:9px}
+ main{display:block;padding-top:20px}
+ aside{position:static;max-height:none;overflow:visible}
+ nav{display:flex;overflow:auto;white-space:nowrap;margin:8px 0 18px;padding-bottom:8px}
+ .repo{display:none}
+ section{scroll-margin-top:52px;margin-top:22px;padding-top:22px}
+ pre{padding:14px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+ th,td{padding:9px}
+}

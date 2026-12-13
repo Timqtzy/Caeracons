@@ -101,3 +101,8 @@ article,.tile{min-width:0}
 .pager button:disabled{opacity:.4;cursor:default}
 @media(max-width:650px){.pager{gap:7px;font-size:12px;flex-wrap:wrap}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:365px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.docs-link{font-weight:800;text-decoration:none;margin:0 24px 0 auto}
+.docs-link:hover{text-decoration:underline}
+@media(max-width:500px){.docs-link{margin:0 auto;font-size:13px}}
+@media(max-width:365px){nav strong{font-size:18px}nav .sound i{display:none}}

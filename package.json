@@ -24,6 +24,7 @@
     "@iconify-json/mdi": "^1.2.3",
     "@iconify-json/tabler": "^1.2.50",
     "@playwright/test": "^1.66.0",
+    "marked": "^18.4.1",
     "vite": "^8.4.2"
   },
   "packageManager": "pnpm@12.21.0"

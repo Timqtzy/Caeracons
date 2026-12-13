@@ -110,7 +110,7 @@ function App(){
     setSound(!sound)
   }
   return <>
-    <header><nav><strong><img src="/mark.svg" alt="" width="38"/>Caeracons</strong>
+    <header><nav><strong><img src="/mark.svg" alt="" width="38"/>Caeracons</strong><a className="docs-link" href="/docs/">Docs</a>
       <button className="sound" aria-pressed={sound} onClick={toggleSound}>
         {sound?<Volume2/>:<VolumeX/>}Sound {sound?'on':'off'}<i/>
       </button>
