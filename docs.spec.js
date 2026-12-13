@@ -28,3 +28,17 @@ test('docs navigation, search, copy, demo and mobile layout',async({page,context
   await page.getByRole('link',{name:'Playground'}).click()
   await expect(page.locator('.tile')).toHaveCount(80)
 })
+
+test('short final docs section becomes current at the bottom',async({page})=>{
+  await page.setViewportSize({width:1866,height:948})
+  await page.goto('/docs/')
+  const active=page.locator('nav a[aria-current="location"]')
+  await page.getByRole('link',{name:'Development and licensing'}).click()
+  await expect(active).toHaveText('Development and licensing')
+  await page.evaluate(()=>window.scrollBy(0,-250))
+  await expect(active).toHaveText('Troubleshooting')
+  await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight))
+  await expect(active).toHaveText('Development and licensing')
+  await page.reload()
+  await expect(active).toHaveText('Development and licensing')
+})

@@ -13,7 +13,10 @@ const sections=[...document.querySelectorAll('article section')].map(section=>({
 }))
 function highlight(){
   const visible=sections.filter(x=>!x.section.hidden)
-  const active=visible.filter(x=>x.section.getBoundingClientRect().top<145).at(-1)??visible[0]
+  // A short final section may never reach the heading threshold.
+  const root=document.documentElement
+  const atEnd=window.scrollY>0 && window.scrollY+root.clientHeight>=root.scrollHeight-1
+  const active=atEnd?visible.at(-1):visible.findLast(x=>x.section.getBoundingClientRect().top<145)??visible[0]
   for(const item of sections){
     if(item===active)item.link.setAttribute('aria-current','location')
     else item.link.removeAttribute('aria-current')
@@ -37,6 +40,8 @@ input.addEventListener('keydown',event=>{
   if(event.key==='Escape'){input.value='';search()}
 })
 window.addEventListener('scroll',highlight,{passive:true})
+window.addEventListener('resize',highlight)
+new ResizeObserver(highlight).observe(document.querySelector('article'))
 highlight()
 
 for(const table of document.querySelectorAll('table')){
