@@ -3,8 +3,9 @@ import {createRoot} from 'react-dom/client'
 import ids from './library/catalog.json'
 import {EFFECTS, VARIANTS, playSound, stopSound} from './library/runtime.js'
 import {lazy,Suspense} from 'react'
-import {Search, X, Heart, LayoutGrid, Volume2, VolumeX, ChevronDown, Layers, WandSparkles, Shuffle, Check, RotateCcw} from 'lucide-react'
+import {Search, X, Heart, LayoutGrid, Volume2, VolumeX, ChevronDown, Layers, WandSparkles, Shuffle, Check, Plus, RotateCcw} from 'lucide-react'
 import './style.css'
+import Palette, {initialPair,readableInk} from './Palette.jsx'
 
 const pageSize=80
 const groups=import.meta.glob('./library/generated/*.js')
@@ -25,7 +26,7 @@ function component({id,group}){
 }
 const colors = {Ink:'#262433',Violet:'#7956ec',Blue:'#3985f7',Mint:'#14ab87',Orange:'#fa8839',Pink:'#ed5887'}
 
-function Tile({item, saved, toggle, sound, variant, effect, size, color}) {
+function Tile({item, saved, toggle, sound, variant, effect, size}) {
   const ref = useRef()
   const {name} = item
   const Icon=component(item)
@@ -33,7 +34,7 @@ function Tile({item, saved, toggle, sound, variant, effect, size, color}) {
   return <article>
     <button className="tile" aria-label={'Play '+name} onClick={play}
       onPointerEnter={e=>{if(e.pointerType==='mouse') play()}}>
-      <span style={{color}}><Suspense fallback={null}><Icon key={variant} ref={ref} animation={true} effect={effect} animate="none" variant={variant} size={size} sound={sound} volume={0.65}/></Suspense></span>
+      <span><Suspense fallback={null}><Icon key={variant} ref={ref} animation={true} effect={effect} animate="none" variant={variant} size={size} sound={sound} volume={0.65}/></Suspense></span>
       <small title={name}>{name}</small>
     </button>
     <button className="save" aria-label={(saved?'Unsave ':'Save ')+name} aria-pressed={saved} onClick={toggle}>
@@ -61,7 +62,10 @@ function App(){
   const [effect,setEffect]=useState('auto')
   const [variant,setVariant]=useState('outline')
   const [size,setSize]=useState(36)
-  const [color,setColor]=useState(colors.Ink)
+  const [pair,setPair]=useState(initialPair)
+  const [color,background]=pair
+  const [editing,setEditing]=useState(false)
+  const paletteButton=useRef(null)
   const [order,setOrder]=useState(catalog)
   const input=useRef()
   const [page,setPage]=useState(0)
@@ -119,17 +123,23 @@ function App(){
         </label>
         <label className="size"><input type="range" min="20" max="56" step="2" aria-label="Icon size" value={size} onChange={e=>setSize(+e.target.value)} style={{'--progress':(size-20)/36*100+'%'}}/>{size}px</label>
         <div className="colors">{Object.entries(colors).map(([name,c])=>
-          <button key={name} title={name} aria-label={name} aria-pressed={c===color} onClick={()=>setColor(c)} style={{background:c,color:c}}>{c===color&&<Check size={14} strokeWidth={3} color="white"/>}</button>)}</div>
-        <button className="reset" title="Reset appearance and order" aria-label="Reset appearance and order" onClick={()=>{setSize(36);setColor(colors.Ink);setVariant('outline');setEffect('auto');setOrder(catalog)}}><RotateCcw/></button>
+          <button key={name} title={name} aria-label={name} aria-pressed={c===color} onClick={()=>setPair([c,background])} style={{background:c,color:c}}>{c===color&&<Check size={14} strokeWidth={3} color="white"/>}</button>)}
+          <button className="custom-colors" title="Preview colors" aria-label="Preview colors" ref={paletteButton}
+            aria-expanded={editing} aria-controls="preview-colors" onClick={()=>setEditing(!editing)}>
+            <Plus size={16} strokeWidth={3}/>
+          </button>
+        </div>
+        <button className="reset" title="Reset appearance and order" aria-label="Reset appearance and order" onClick={()=>{setSize(36);setPair(initialPair);setVariant('outline');setEffect('auto');setOrder(catalog)}}><RotateCcw/></button>
       </section>
+      {editing&&<Palette pair={pair} apply={setPair} close={()=>{setEditing(false);paletteButton.current.focus()}}/>}
       <div className="tabs">
         <button aria-pressed={!favorites} onClick={()=>{setFavorites(false);setPage(0)}}><LayoutGrid/>All icons <b>{catalog.length.toLocaleString('en-US')}</b></button>
         <button aria-pressed={favorites} onClick={()=>{setFavorites(true);setPage(0)}}><Heart/>Favorites <b>{saved.length}</b></button>
         <button title="Shuffle" aria-label="Shuffle" disabled={visible.length<2} onClick={shuffle}><Shuffle/><span>Shuffle</span></button>
       </div>
       {!!pages&&<Pager {...{current,pages,navigate,total:visible.length}}/>}
-      <section className="grid" aria-label="Icons">
-        {visible.slice(current*pageSize,(current+1)*pageSize).map(item=><Tile key={item.id} {...{item,variant,effect,size,sound,color}} saved={saved.includes(item.id)} toggle={()=>toggle(item.id)}/>)}
+      <section className="grid" aria-label="Icons" style={{'--ink':color,'--paper':background,'--caption':readableInk(background)}}>
+        {visible.slice(current*pageSize,(current+1)*pageSize).map(item=><Tile key={item.id} {...{item,variant,effect,size,sound}} saved={saved.includes(item.id)} toggle={()=>toggle(item.id)}/>)}
       </section>
       {pages>1&&<Pager {...{current,pages,navigate,total:visible.length}}/>}
       {!visible.length&&<div className="empty">{favorites&&!saved.length?'Tap the heart on an icon to save it here.':'No icons found.'}
