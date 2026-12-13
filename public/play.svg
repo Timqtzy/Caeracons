@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 220" fill="none" stroke="#242038" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+ <filter id="shadow" x="-40%" y="-40%" width="180%" height="190%">
+  <feDropShadow dx="1" dy="5" stdDeviation="2" flood-color="#47308c" flood-opacity=".22"/>
+ </filter>
+ <path id="star" d="M-15-57Q0-86 15-57L30-31 61-26Q89-21 68 1L46 22 50 53Q54 81 27 68L0 54 -27 68Q-54 81-50 53L-46 22 -68 1Q-89-21-61-26L-30-31Z"/>
+ <path id="heart" d="M0 50C-10 50-67 12-60-25Q-50-67 0-37Q50-67 60-25C67 12 10 50 0 50Z"/>
+ <path id="note" d="M-30 0V-40Q-30-50-19-51L38-57Q48-58 48-47V17C48 45 4 46 4 23Q4 6 29 6V-29L-11-24V13C-11 41-55 42-55 19Q-55 1-30 0Z"/>
+ <path id="spark" d="M0-14Q2-2 11 0Q2 2 0 14Q-2 2-11 0Q-2-2 0-14" stroke-width="2.5"/>
+</defs>
+<path d="M-20 160C44 197 104 124 65 121S61 228 226 167S458 35 513 78" stroke="#b29afc" stroke-width="2.5" stroke-dasharray="6 8"/>
+<g transform="translate(133 125) rotate(-16)" filter="url(#shadow)">
+ <use href="#heart" stroke="white" stroke-width="15"/><use href="#heart" fill="#ff829e"/>
+ <path d="M-47-16q2-14 16-16" stroke="#ffc9d4" stroke-width="7"/>
+ <path d="M-18-4v5m33-5v5" stroke-width="8"/><path d="M-8 7q7 10 14 0"/>
+</g>
+<g transform="translate(247 98) rotate(12)" filter="url(#shadow)">
+ <use href="#star" stroke="white" stroke-width="16"/><use href="#star" fill="#ffda52"/>
+ <path d="M-11-42l7-12" stroke="#fff4b0" stroke-width="8"/>
+ <path d="M-20-4v9M20-4v9" stroke-width="10"/><path d="M-10 13q10 15 20 0" stroke-width="5"/>
+ <path d="M-32 13h5m54 0h5" stroke="#ff9f65" stroke-width="8"/>
+</g>
+<g transform="translate(380 137) rotate(13)" filter="url(#shadow)">
+ <use href="#note" stroke="white" stroke-width="15"/><use href="#note" fill="#78caff"/>
+ <path d="M-19-40l32-3" stroke="#d1f0ff" stroke-width="5"/>
+</g>
+<use href="#spark" x="80" y="42" fill="#ffda52"/><use href="#spark" x="322" y="184" fill="#ab90ff"/>
+<use href="#spark" x="452" y="123" fill="white"/>
+<path d="M143 62l-7-17m22 12 3-12M331 55l15-17m-5 30 23-6M55 99l-14-7M52 113l-9 2" stroke="#8062eb" stroke-width="5"/>
+<circle cx="208" cy="190" r="4" fill="#9872fb" stroke="none"/>
+</svg>
