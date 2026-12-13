@@ -31,6 +31,16 @@ export function Notifications({ soundEnabled = false }) {
 
 Use `animation` and `sound` independently. The `animate` prop selects the trigger. It accepts `hover` (default), `click`, `mount` or `none`. Browsers may block audio until a user interacts with the page.
 
+### Glass colors
+
+Choose Glass in the style menu to set a highlight, base color and highlight opacity. The base follows the icon color until you customize it. Reset glass restores the inherited color and 22% highlight opacity. The preview background is independent.
+
+```jsx
+<Bell variant="glass" glass={{ highlight: '#67e8f9', base: '#4338ca', opacity: 0.8 }} />
+```
+
+Both colors accept CSS colors and default to `currentColor`. Opacity ranges from 0 to 1. Other styles ignore the `glass` prop.
+
 ### Animation effects
 
 Enable motion with `animation={true}`. Use `effect="auto"` (default) for the icon's own motion, or choose a preset from the playground. The optional `duration` is a positive number in milliseconds. The trigger, sound and motion are independent. Choosing `effect="none"` suppresses motion and keeps sound available. Reduced-motion preferences take priority.
