@@ -14,7 +14,7 @@ for (const expected of [['bell'], ['bell','heart']]) {
     build:{write:false, rolldownOptions:{input:'sample.js', external:['react']}}
   })
   const chunks = [result].flat().flatMap(r=>r.output).filter(c=>c.type==='chunk')
-  const included = chunks.flatMap(c=>Object.keys(c.modules)).map(id=>id.replaceAll('\\','/').match(/\/jiggicons\/icons\/([^/]+)\.js$/)?.[1]).filter(Boolean).sort()
+  const included=chunks.flatMap(c=>[...c.code.matchAll(/\bid:[\x60"']([a-z0-9-]+)[\x60"']/g)].map(m=>m[1])).sort()
   console.log('Included',included.length,included.slice(0,5),'gzip bytes excluding React',chunks.reduce((n,c)=>n+gzipSync(c.code).length,0))
   assert.ok(chunks.some(c=>c.code.includes("AudioContext")))
   assert.deepEqual(chunks.flatMap(c=>c.imports),['react'])
