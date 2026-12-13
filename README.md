@@ -1,5 +1,7 @@
 # Caeracons
 
+[![npm version](https://img.shields.io/npm/v/@caeracons/react.svg)](https://www.npmjs.com/package/@caeracons/react)
+
 A React library and playground for 10,000 SVG icons with optional motion and stereo sound. Search by name, try five visual styles, change size and color, and save favorites in your browser.
 
 [Read the React guide](docs/README.md) · [Props reference](docs/README.md#props-reference) · [Troubleshooting](docs/README.md#troubleshooting)
@@ -8,7 +10,7 @@ Open **Docs** in the playground for searchable instructions, copyable examples a
 
 ## Install in a React app
 
-With React 18 or later, run `pnpm add @caeracons/react`, `npm install @caeracons/react` or `yarn add @caeracons/react` after publication. For an unpublished version, run `npm pack ./library` in this checkout and install the resulting archive in your app with `pnpm add /path/to/caeracons-react-0.1.0.tgz`.
+With React 18 or later, run `pnpm add @caeracons/react`, `npm install @caeracons/react` or `yarn add @caeracons/react`. To test local changes, run `npm pack ./library` in this checkout and install the resulting archive in your app with `pnpm add /path/to/caeracons-react-0.1.0.tgz`.
 
 ## Run locally
 
