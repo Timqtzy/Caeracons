@@ -1,6 +1,7 @@
 import {defineConfig} from 'vite'
 import {readFileSync} from 'node:fs'
 import {resolve} from 'node:path'
+import {viewerApi} from './viewers.js'
 import {marked} from 'marked'
 
 const guide=resolve('docs/README.md')
@@ -11,6 +12,8 @@ export default defineConfig({
   build:{rolldownOptions:{input:{gallery:resolve('index.html'),docs:resolve('docs/index.html')}}},
   plugins:[{
     name:'caeracons-guide',
+    configureServer(server){server.middlewares.use(viewerApi())},
+    configurePreviewServer(server){server.middlewares.use(viewerApi())},
     enforce:'pre',
     transform(source,id){
       if(id!==client)return

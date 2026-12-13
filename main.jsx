@@ -1,3 +1,4 @@
+import PageViews from './PageViews.jsx'
 import React, {useEffect, useRef, useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import ids from './library/catalog.json'
@@ -125,7 +126,7 @@ function App(){
     <main>
       <section className="hero">
         <div><h1>Icon library</h1>
-        <p>Explore 10,000 animated icons with optional sound. <span>Click an icon to customize and export.</span></p></div>
+        <p>Explore 10,000 animated icons with optional sound. <span>Click an icon to customize and export.</span></p><PageViews/></div>
         <img src="/play.svg" alt=""/>
       </section>
       <section className="tools" aria-label="Customize icons">

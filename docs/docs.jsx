@@ -1,8 +1,10 @@
+import PageViews from '../PageViews.jsx'
 import React from 'react'
 import {createRoot} from 'react-dom/client'
 /* live example */
 
 createRoot(document.getElementById('ring-demo')).render(<RingBell/>)
+createRoot(document.getElementById('page-views')).render(<PageViews/>)
 const input=document.querySelector('input[type=search]')
 const results=document.getElementById('results')
 const sections=[...document.querySelectorAll('article section')].map(section=>({
