@@ -1,6 +1,6 @@
 # Caeracons
 
-A React playground for previewing SVG icons with optional motion and stereo sound. Search by name or category, try five visual styles, change size and color, and save favorites in your browser.
+A React playground for 10,000 SVG icons with optional motion and stereo sound. Search by name, try five visual styles, change size and color, and save favorites in your browser.
 
 ## Run locally
 
@@ -37,6 +37,15 @@ Use `animation` and `sound` independently. The `animate` prop selects the trigge
 | --- | --- |
 | `pnpm build` | Production build of the playground |
 | `pnpm test` | Desktop and mobile layouts, favorites, playback and opt-in motion in Microsoft Edge |
+| `pnpm run test:catalog` | Unique artwork, five SVG renders per icon and stereo samples |
 | `pnpm run test:bundle` | One-icon and two-icon production bundles omit unused icons |
 
-The playground imports the whole catalog for browsing. Named imports in a production build allow tree shaking. Sound is generated locally in the browser.
+The playground searches a compact name index and loads drawings in groups of 80. Named imports in a production build allow tree shaking. Sound is generated locally in the browser.
+
+## Catalog generation
+
+The install script runs `pnpm generate` automatically. If lifecycle scripts are disabled, run it manually before building or using the local library. It creates 125 modules, a searchable index and TypeScript declarations from pinned Iconify data. The first group preserves the original 80 React export names. Drawings and effects have changed.
+
+The generator combines [Tabler Icons](https://github.com/tabler/tabler-icons) and [Material Design Icons](https://github.com/Templarian/MaterialDesign). See the license files under `library/`, also copied into production builds. Native alternate shapes are used where available. Other styles use generated stroke, weight and gradient treatments.
+
+Animation and stereo audio use 18 shared profiles with timing and pitch derived from the icon name. Reduced motion disables animation independently of sound. No external icon service or audio files are required.
