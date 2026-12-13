@@ -5,6 +5,7 @@ import {EFFECTS, VARIANTS, playSound, stopSound} from './library/runtime.js'
 import {lazy,Suspense} from 'react'
 import {Search, X, Heart, LayoutGrid, Volume2, VolumeX, ChevronDown, Layers, WandSparkles, Shuffle, Check, Plus, RotateCcw} from 'lucide-react'
 import './style.css'
+import Details from './Details.jsx'
 import Palette, {initialPair,readableInk,GlassColors} from './Palette.jsx'
 
 const pageSize=80
@@ -12,7 +13,7 @@ const groups=import.meta.glob('./library/generated/*.js')
 const pending=new Map()
 function load(group){
   if(!pending.has(group))pending.set(group,groups['./library/generated/'+group+'.js']().then(mod=>
-    new Map(Object.values(mod).map(Icon=>[Icon.icon.id,Icon]))))
+    new Map(Object.entries(mod).map(([name,Icon])=>[Icon.icon.id,{name,Icon}]))))
   return pending.get(group)
 }
 const catalog=ids.map((id,i)=>({
@@ -21,18 +22,18 @@ const catalog=ids.map((id,i)=>({
 }))
 const components=new Map()
 function component({id,group}){
-  if(!components.has(id))components.set(id,lazy(async()=>({default:(await load(group)).get(id)})))
+  if(!components.has(id))components.set(id,lazy(async()=>({default:(await load(group)).get(id).Icon})))
   return components.get(id)
 }
 const colors = {Ink:'#262433',Violet:'#7956ec',Blue:'#3985f7',Mint:'#14ab87',Orange:'#fa8839',Pink:'#ed5887'}
 
-function Tile({item, saved, toggle, sound, variant, effect, size, glass}) {
+function Tile({item,open, saved, toggle, sound, variant, effect, size, glass}) {
   const ref = useRef()
   const {name} = item
   const Icon=component(item)
   const play = () => ref.current?.play()
   return <article>
-    <button className="tile" aria-label={'Play '+name} onClick={play}
+    <button className="tile" aria-label={'Play '+name} aria-haspopup="dialog" onClick={()=>open(item)}
       onPointerEnter={e=>{if(e.pointerType==='mouse') play()}}>
       <span><Suspense fallback={null}><Icon key={variant} ref={ref} animation={true} effect={effect} animate="none" variant={variant} glass={glass} size={size} sound={sound} volume={0.65}/></Suspense></span>
       <small title={name}>{name}</small>
@@ -55,6 +56,11 @@ function Pager({current,pages,navigate,total}){
 }
 
 function App(){
+  const [selection,setSelection]=useState(null)
+  async function open(item){
+    const group=await load(item.group)
+    setSelection(group.get(item.id))
+  }
   const [sound,setSound]=useState(false)
   const [saved,setSaved]=useState(()=>JSON.parse(localStorage.getItem('caeracons.saved')||'[]'))
   const [favorites,setFavorites]=useState(false)
@@ -112,7 +118,7 @@ function App(){
     <main>
       <section className="hero">
         <div><h1>Icon playground<span>.</span></h1>
-        <p>Hover or tap to animate. Turn on sound to hear each icon.</p></div>
+        <p>Hover to animate. Click or tap an icon to preview and copy code.</p></div>
         <img src="/play.svg" alt=""/>
       </section>
       <section className="tools" aria-label="Customize icons">
@@ -149,12 +155,14 @@ function App(){
       </div>
       {!!pages&&<Pager {...{current,pages,navigate,total:visible.length}}/>}
       <section className="grid" aria-label="Icons" style={{'--ink':color,'--paper':background,'--caption':readableInk(background)}}>
-        {visible.slice(current*pageSize,(current+1)*pageSize).map(item=><Tile key={item.id} {...{item,variant,effect,size,sound,glass:isGlass?glass:undefined}} saved={saved.includes(item.id)} toggle={()=>toggle(item.id)}/>)}
+        {visible.slice(current*pageSize,(current+1)*pageSize).map(item=><Tile key={item.id} open={open} {...{item,variant,effect,size,sound,glass:isGlass?glass:undefined}} saved={saved.includes(item.id)} toggle={()=>toggle(item.id)}/>)}
       </section>
       {pages>1&&<Pager {...{current,pages,navigate,total:visible.length}}/>}
       {!visible.length&&<div className="empty">{favorites&&!saved.length?'Tap the heart on an icon to save it here.':'No icons found.'}
         <button onClick={()=>{setFavorites(false);setQuery('');setPage(0)}}>Show all icons</button></div>}
     </main>
+    {selection&&<Details selection={selection} initial={{variant,color,background,size,effect,sound,glass}}
+      onClose={()=>setSelection(null)}/>}
   </>
 }
 createRoot(document.getElementById('root')).render(<App/>)

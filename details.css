@@ -1,0 +1,62 @@
+body:has(.details[open]){overflow:hidden}
+.details{padding:0;width:min(760px,94vw);max-width:none;max-height:92dvh;border:0;border-radius:24px;color:inherit;box-shadow:0 22px 90px #21154a44}
+.details::backdrop{background:#18132d72;backdrop-filter:blur(4px)}
+.detail-inner{padding:24px}
+.detail-head,.detail-buttons,.detail-meta,.snippet-head,.detail-foot,.split-export{display:flex;align-items:center;gap:8px}
+.detail-head h2{font-size:24px;letter-spacing:-.04em;overflow-wrap:anywhere;margin:0 auto 0 0;line-height:1.2}
+.details button,.details summary{font-size:14px;font-weight:800;color:inherit;border-radius:11px;background:#f4f3f9;padding:10px 13px;cursor:pointer}
+.detail-head button{padding:9px}
+.details button:hover,.details summary:hover,.detail-head button[aria-pressed=true]{color:var(--purple);background:#ece7ff}
+.detail-main{display:grid;grid-template-columns:195px 1fr;gap:24px;align-items:center;margin:20px 0}
+.details .artboard{height:190px;border-radius:17px;border:1px solid #8882;overflow:hidden;background-image:radial-gradient(#8983a430 1px, transparent 1px);background-size:14px 14px}
+.detail-meta,.detail-buttons,.detail-foot{flex-wrap:wrap}
+.detail-meta b{padding:5px 10px;color:#635d76;font-size:13px;text-transform:capitalize}
+.detail-meta b:nth-child(2){text-transform:none}
+.detail-buttons{margin:18px 0}
+.details .primary{background:var(--purple);color:white}
+.details .primary:hover{background:#573ac6}
+.split-export{gap:0}
+.split-export>button{border-radius:11px 0 0 11px;border-right:1px solid #ddd9ed}
+.split-export details{position:relative}
+.split-export summary{display:grid;place-items:center;width:34px;height:39px;padding:0;border-radius:0 11px 11px 0;list-style:none}
+.split-export summary::-webkit-details-marker{display:none}
+.export-menu{position:absolute;top:45px;right:0;background:white;box-shadow:0 6px 28px #21154a25;padding:6px;border:1px solid var(--line);border-radius:14px;width:177px;z-index:1}
+.export-menu button{width:100%;justify-content:flex-start;background:white}
+.details label{padding:0;height:auto;box-shadow:none;border:none;font-size:13px;gap:7px}
+.details input[type=checkbox]{accent-color:var(--purple);width:16px;height:16px;margin:0}
+.detail-note,.detail-foot{font-size:13px;color:var(--muted);margin-top:10px}
+.detail-foot{justify-content:space-between}
+.detail-foot [role=status]{color:var(--purple);font-weight:800}
+.detail-edit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;background:#f8f7fc;padding:15px;margin-bottom:16px;border-radius:16px}
+.detail-edit label:not(.include){display:grid;gap:5px;grid-template-columns:1fr;min-width:0}
+.detail-edit select,.detail-edit input:not([type=checkbox]){padding:5px;background:white;width:100%;height:35px;border:1px solid #e3dfef;border-radius:8px;text-transform:capitalize;min-width:0;cursor:pointer}
+.detail-edit input[type=range]{appearance:auto;padding:0}
+.snippet{border-radius:16px;overflow:hidden;background:#221f34;color:#edeaff}
+.snippet-head{padding:9px 12px;background:#302c45;gap:2px}
+.snippet-head button{font-size:13px;color:#c9c3de;background:transparent;padding:8px}
+.snippet-head button[aria-pressed=true],.snippet-head button:hover{background:#47405e;color:white}
+.snippet-head button:last-child{margin-left:auto;color:white}
+.snippet pre{margin:0;padding:16px 20px;max-height:290px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.55 Consolas,monospace}
+.details textarea{margin-top:10px;width:100%;height:100px}
+.details.expanded{width:min(1100px,96vw)}
+.expanded .detail-main{grid-template-columns:40% 1fr}
+.expanded .artboard{height:280px}
+.expanded pre{max-height:none}
+@media(max-width:680px){
+ .detail-inner{padding:15px}
+ .detail-head h2{font-size:19px}
+ .detail-head button span{display:none}
+ .details .detail-main{grid-template-columns:1fr;gap:12px;margin:14px 0}
+ .details:not(.expanded) .artboard{height:150px}
+ .detail-meta,.detail-buttons{gap:6px}
+ .detail-buttons{margin:12px 0}
+ .detail-meta b{font-size:12px;padding:4px 7px}
+ .detail-edit{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .snippet-head{padding:7px 4px}
+ .snippet-head button{padding:7px 5px;font-size:12px}
+ .snippet pre{font-size:12px;padding:12px}
+ .detail-buttons button{font-size:13px;padding:10px}
+ .split-export summary{height:38px}
+ .details .export-menu button{padding:10px}
+}
+@media(max-width:370px){.snippet-head svg,.detail-buttons .primary svg{display:none}}
