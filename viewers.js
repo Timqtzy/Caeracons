@@ -1,10 +1,9 @@
 import {createServer} from 'node:http'
 import {DatabaseSync} from 'node:sqlite'
-
 import {isIP} from 'node:net'
 
-// Bound both SQLite writes and memory use. Keep client addresses for one
-// minute only. Trust X-Real-IP solely behind an explicitly configured proxy.
+// Bound both SQLite writes and memory use. Reset client addresses on the
+// first request of each new window. Trust X-Real-IP solely behind an explicitly configured proxy.
 function viewLimiter(trustProxy,now){
   const clients=new Map()
   let end=0,total=0

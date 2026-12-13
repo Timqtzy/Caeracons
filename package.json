@@ -19,7 +19,8 @@
     "generate": "node generate.js",
     "postinstall": "node generate.js",
     "test:catalog": "node check-catalog.js",
-    "start:viewers": "node viewers.js"
+    "start:viewers": "node viewers.js",
+    "test:security": "node --test security.test.mjs"
   },
   "devDependencies": {
     "@iconify-json/mdi": "^1.2.3",
