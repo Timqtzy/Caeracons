@@ -1,6 +1,8 @@
 # Caeracons
 
 [![npm version](https://img.shields.io/npm/v/@caeracons/react.svg)](https://www.npmjs.com/package/@caeracons/react)
+[![Monthly npm downloads](https://img.shields.io/npm/dm/@caeracons/react.svg)](https://www.npmjs.com/package/@caeracons/react)
+[![MIT license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A React library and playground for 10,000 SVG icons with optional motion and stereo sound. Search by name, try five visual styles, change size and color, and save favorites in your browser.
 
