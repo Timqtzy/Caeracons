@@ -79,7 +79,7 @@ export function playSound({id},{volume=.55}={}){
 export function createIcon(data){
   const icon={...data,name:data.id[0].toUpperCase()+data.id.slice(1).replaceAll('-',' ')}
   const Icon=forwardRef(function CaeraIcon({
-    size=24,variant='outline',animation=false,effect='auto',duration,animate='hover',sound=false,volume,title,onPlay,...props
+    size=24,variant='outline',glass,animation=false,effect='auto',duration,animate='hover',sound=false,volume,title,onPlay,...props
   },ref){
     const svg=useRef(null),motion=useRef(null)
     const uid='caera'+useId().replace(/[^a-zA-Z0-9_-]/g,'')
@@ -112,16 +112,24 @@ export function createIcon(data){
     },[animate,enabled,sound,stop,effect,duration])
     useEffect(()=>stop,[stop,effect,duration])
     const gradient=variant==='glass'||variant==='duotone'||variant==='tonal'
-    const opacity=variant==='glass'?.22:variant==='duotone'?.42:.64
-    const split=variant==='duotone'?'50%':'0%'
-    const defs=gradient?'<defs><linearGradient id="'+uid+'" x2="0" y2="1"><stop offset="'+split+'" stop-color="currentColor" stop-opacity="'+opacity+'"/><stop offset="'+(variant==='duotone'?split:'100%')+'" stop-color="currentColor"/></linearGradient></defs>':''
+    const tint=variant==='glass'?glass:null
+    const opacity=variant==='glass'
+      ? (Number.isFinite(tint?.opacity)?Math.max(0,Math.min(1,tint.opacity)):.22)
+      : variant==='duotone'?.42:.64
+    const split=variant==='duotone'
+    const defs=gradient?h('defs',null,
+      h('linearGradient',{id:uid,x2:'0',y2:'1'},
+        h('stop',{offset:split?'50%':'0%',stopColor:tint?.highlight??'currentColor',stopOpacity:opacity}),
+        h('stop',{offset:split?'50%':'100%',stopColor:tint?.base??'currentColor'})
+      )
+    ):null
     let body=(variant!=='outline'&&icon.solid)||icon.body
     if(variant==='solid'&&!icon.solid&&icon.stroke)body=body.replaceAll('stroke-width="2"','stroke-width="2.8"')
     if(variant==='outline'&&!icon.stroke)body=body.replaceAll('fill="currentColor"','fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round"')
     if(gradient)body=body.replaceAll('currentColor','url(#'+uid+')')
     return h('svg',{xmlns:'http://www.w3.org/2000/svg',viewBox:'0 0 24 24',width:size,height:size,
       'data-variant':variant,'data-icon':icon.id,...(title?{role:'img','aria-label':title}:{'aria-hidden':true}),
-      ...props,ref:svg,dangerouslySetInnerHTML:{__html:defs+body}})
+      ...props,ref:svg},defs,h('g',{dangerouslySetInnerHTML:{__html:body}}))
   })
   Icon.icon=icon
   Icon.displayName=icon.name

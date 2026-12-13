@@ -3,6 +3,14 @@ export type AnimationEffect = 'auto'|'ring'|'pulse'|'launch'|'snap'|'spin'|'left
 export declare const EFFECTS: readonly AnimationEffect[]
 export type Variant = 'outline'|'solid'|'duotone'|'tonal'|'glass'
 export interface IconData { id:string; name:string; body:string; solid:string|null; stroke:boolean }
+export interface GlassConfig {
+  /** Top gradient color. Defaults to currentColor. */
+  highlight?:string
+  /** Bottom gradient color. Defaults to currentColor. */
+  base?:string
+  /** Highlight opacity from 0 to 1. Defaults to 0.22. */
+  opacity?:number
+}
 export interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'onPlay'> {
   animation?:boolean
   effect?:AnimationEffect
@@ -12,6 +20,7 @@ export interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'onPlay'> {
   sound?:boolean
   volume?:number
   variant?:Variant
+  glass?:GlassConfig
   size?:number|string
   title?:string
   onPlay?:()=>void

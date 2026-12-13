@@ -93,3 +93,44 @@ export default function Palette({pair,apply,close}){
     </div>}
   </section>
 }
+
+const glassPresets=[
+  ['Glacier','#67e8f9','#4338ca'],
+  ['Orchid','#f9a8d4','#7c3aed'],
+  ['Sunset','#fde047','#e11d48'],
+  ['Jade','#99f6e4','#047857']
+]
+
+export function GlassColors({config,setConfig,base,background}){
+  const {highlight=base,opacity=.22}=config
+  return <section className="glass-panel" aria-label="Glass colors">
+    <div className="glass-heading">
+      <h2>Glass colors</h2>
+      <button onClick={()=>setConfig({})}><RotateCcw size={14}/>Reset glass</button>
+    </div>
+    <div className="glass-controls">
+      <div className="fields">
+        <ColorField name="Highlight" value={highlight} change={c=>setConfig({...config,highlight:c})}/>
+        <button className="swap" aria-label="Swap glass colors" title="Swap glass colors"
+          onClick={()=>setConfig({base:highlight,highlight:base,opacity})}><ArrowLeftRight/></button>
+        <ColorField name="Base" value={base} change={c=>setConfig({...config,base:c})}/>
+      </div>
+      <div className="glass-opacity">
+        <div>Highlight opacity <b>{Math.round(opacity*100)}%</b></div>
+        <input type="range" aria-label="Highlight opacity" min="0" max="100" value={Math.round(opacity*100)}
+          style={{'--progress':opacity*100+'%'}} onChange={e=>setConfig({...config,opacity:Number(e.target.value)/100})}/>
+      </div>
+      <div className="glass-presets">
+        {glassPresets.map(([name,top,bottom])=><button key={name} aria-label={name} title={name}
+          aria-pressed={highlight===top&&base===bottom&&opacity===.8}
+          style={{background:'linear-gradient('+top+'cc,'+bottom+')'}}
+          onClick={()=>setConfig({highlight:top,base:bottom,opacity:.8})}>
+          {highlight===top&&base===bottom&&opacity===.8&&<Check size={16} color="white"/>}
+        </button>)}
+      </div>
+      <div className="glass-chip" title="Current gradient" style={{background}}>
+        <div style={{background:'linear-gradient('+highlight+Math.round(opacity*255).toString(16).padStart(2,'0')+','+base+')'}}/>
+      </div>
+    </div>
+  </section>
+}
