@@ -139,7 +139,8 @@ function App(){
         </div>
         <button className="reset" title="Reset appearance and order" aria-label="Reset appearance and order" onClick={()=>{setSize(36);setRegular(initialPair);setGlass({});setVariant('outline');setEffect('auto');setOrder(catalog)}}><RotateCcw/></button>
       </section>
-      {isGlass&&<GlassColors config={glass} setConfig={setGlass} base={color} background={background}/>}
+      {isGlass&&<GlassColors config={glass} setConfig={setGlass} base={color} background={background}
+        setBackground={bg=>setRegular(([fg])=>[fg,bg])}/>}
       {editing&&<Palette pair={pair} apply={setPair} close={()=>{setEditing(false);paletteButton.current.focus()}}/>}
       <div className="tabs">
         <button aria-pressed={!favorites} onClick={()=>{setFavorites(false);setPage(0)}}><LayoutGrid/>All icons <b>{catalog.length.toLocaleString('en-US')}</b></button>

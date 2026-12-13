@@ -62,7 +62,7 @@
 .glass-presets button[aria-pressed=true]{outline:2px solid var(--purple);outline-offset:2px}
 .glass-chip,.glass-chip div{width:80px}
 .glass-chip{box-shadow:0 0 0 3px white,0 0 0 4px var(--line)}
-@media(max-width:860px){
+@media(max-width:1020px){
  .glass-controls{display:grid;grid-template-columns:1fr auto}
  .glass-controls .fields,.glass-opacity{grid-column:1/-1;max-width:none}
  .glass-controls .color-field{flex:1}
@@ -71,4 +71,8 @@
  .glass-panel{padding:12px}
  .glass-presets button{width:32px;height:32px}
  .glass-chip,.glass-chip div{width:60px;height:32px}
+}
+@media(max-width:480px){
+ .glass-controls .fields{flex-wrap:wrap}
+ .glass-controls .color-field:last-child{flex-basis:100%}
 }

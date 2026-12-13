@@ -101,7 +101,7 @@ const glassPresets=[
   ['Jade','#99f6e4','#047857']
 ]
 
-export function GlassColors({config,setConfig,base,background}){
+export function GlassColors({config,setConfig,base,background,setBackground}){
   const {highlight=base,opacity=.22}=config
   return <section className="glass-panel" aria-label="Glass colors">
     <div className="glass-heading">
@@ -114,6 +114,7 @@ export function GlassColors({config,setConfig,base,background}){
         <button className="swap" aria-label="Swap glass colors" title="Swap glass colors"
           onClick={()=>setConfig({base:highlight,highlight:base,opacity})}><ArrowLeftRight/></button>
         <ColorField name="Base" value={base} change={c=>setConfig({...config,base:c})}/>
+        <ColorField name="Background" value={background} change={setBackground}/>
       </div>
       <div className="glass-opacity">
         <div>Highlight opacity <b>{Math.round(opacity*100)}%</b></div>
