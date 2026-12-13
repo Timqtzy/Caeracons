@@ -1,4 +1,5 @@
 'use client'
+import {parseDrawing} from './drawing.js'
 import {createElement as h,forwardRef,useEffect,useRef,useImperativeHandle,useId,useCallback} from 'react'
 
 export const VARIANTS=['outline','solid','duotone','glass','tonal']
@@ -78,6 +79,8 @@ export function playSound({id},{volume=.55}={}){
 
 export function createIcon(data){
   const icon={...data,name:data.id[0].toUpperCase()+data.id.slice(1).replaceAll('-',' ')}
+  Object.freeze(icon)
+  let primary,filled
   const Icon=forwardRef(function CaeraIcon({
     size=24,variant='outline',glass,animation=false,effect='auto',duration,animate='hover',sound=false,volume,title,onPlay,...props
   },ref){
@@ -123,15 +126,26 @@ export function createIcon(data){
         h('stop',{offset:split?'50%':'100%',stopColor:tint?.base??'currentColor'})
       )
     ):null
-    let body=(variant!=='outline'&&icon.solid)||icon.body
-    if(variant==='solid'&&!icon.solid&&icon.stroke)body=body.replaceAll('stroke-width="2"','stroke-width="2.8"')
-    if(variant==='outline'&&!icon.stroke)body=body.replaceAll('fill="currentColor"','fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round"')
-    if(gradient)body=body.replaceAll('currentColor','url(#'+uid+')')
+    const drawing=variant!=='outline'&&icon.solid
+      ? (filled??=parseDrawing(icon.solid))
+      : (primary??=parseDrawing(icon.body))
+    const paths=drawing.map((attrs,key)=>{
+      const path={...attrs,key}
+      if(variant==='solid'&&!icon.solid&&icon.stroke&&path.strokeWidth==='2')path.strokeWidth='2.8'
+      if(variant==='outline'&&!icon.stroke&&path.fill==='currentColor'){
+        Object.assign(path,{fill:'none',stroke:'currentColor',strokeWidth:'1'})
+      }
+      if(gradient){
+        if(path.fill==='currentColor')path.fill='url(#'+uid+')'
+        if(path.stroke==='currentColor')path.stroke='url(#'+uid+')'
+      }
+      return h('path',path)
+    })
     return h('svg',{xmlns:'http://www.w3.org/2000/svg',viewBox:'0 0 24 24',width:size,height:size,
       'data-variant':variant,'data-icon':icon.id,...(title?{role:'img','aria-label':title}:{'aria-hidden':true}),
-      ...props,ref:svg},defs,h('g',{dangerouslySetInnerHTML:{__html:body}}))
+      ...props,ref:svg},defs,h('g',null,paths))
   })
-  Icon.icon=icon
+  Object.defineProperty(Icon,'icon',{value:icon,enumerable:true})
   Icon.displayName=icon.name
   return Icon
 }

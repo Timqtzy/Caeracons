@@ -26,7 +26,7 @@ export interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'onPlay'|'ref'>
   onPlay?:()=>void
 }
 export interface IconHandle {play():void; stop():void; readonly element:SVGSVGElement|null}
-export type IconComponent = ForwardRefExoticComponent<IconProps & RefAttributes<IconHandle>> & {icon:IconData}
+export type IconComponent = ForwardRefExoticComponent<IconProps & RefAttributes<IconHandle>> & {readonly icon:Readonly<IconData>}
 export declare const VARIANTS: Variant[]
 export declare function playSound(icon:Pick<IconData,'id'>,options?:{volume?:number}):void
 export declare function stopSound():void

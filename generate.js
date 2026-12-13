@@ -1,3 +1,4 @@
+import {parseDrawing} from './library/drawing.js'
 import {icons as tabler} from '@iconify-json/tabler'
 import {icons as mdi} from '@iconify-json/mdi'
 import {mkdirSync, writeFileSync, readFileSync, copyFileSync} from 'node:fs'
@@ -35,13 +36,19 @@ assert.equal(entries.length,10000)
 for(const name of Object.values(old)) assert.ok(names.has(name),name)
 mkdirSync('library/generated',{recursive:true})
 let types=readFileSync('library/types.txt','utf8')
-let index="'use client'\nexport * from './runtime.js'\n"
+let index="'use client'\nexport {VARIANTS,EFFECTS,playSound,stopSound} from './runtime.js'\n"
 const catalog=[]
 for(let i=0;i<entries.length;i+=80){
   const page=entries.slice(i,i+80)
   const group=i/80
   let src="import {createIcon} from '../runtime.js'\n"
   for(const {key,...icon} of page){
+    for(const drawing of [icon.body,icon.solid]){
+      if(drawing!==null){
+        try{parseDrawing(drawing)}
+        catch(cause){throw new Error('Invalid artwork for '+icon.id,{cause})}
+      }
+    }
     catalog.push(icon.id)
     src+='export const '+key+' = /* @__PURE__ */ createIcon('+JSON.stringify(icon)+')\n'
     types+='export declare const '+key+': IconComponent\n'

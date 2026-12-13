@@ -1,5 +1,5 @@
 'use client'
-export * from './runtime.js'
+export {VARIANTS,EFFECTS,playSound,stopSound} from './runtime.js'
 export * from './generated/0.js'
 export * from './generated/1.js'
 export * from './generated/2.js'

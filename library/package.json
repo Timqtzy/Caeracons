@@ -38,7 +38,8 @@
     "index.d.ts",
     "runtime.js",
     "generated/*.js",
-    "LICENSE*.txt"
+    "LICENSE*.txt",
+    "drawing.js"
   ],
   "scripts": {
     "prepack": "cd .. && node generate.js"
