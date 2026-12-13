@@ -8,7 +8,7 @@ function reactCode(name,props,full){
     key+'='+(typeof value==='string'?JSON.stringify(value):'{'+JSON.stringify(value)+'}'))
   const tag=['<'+name,...attrs.map(a=>'  '+a),'/>'].join('\n')
   if(!full)return tag
-  return ["'use client'", "import { "+name+" } from 'caeracons'",'',
+  return ["'use client'", "import { "+name+" } from '@caeracons/react'",'',
     'export default function '+name+'Preview() {','  return (',
     ...tag.split('\n').map(line=>'    '+line),'  )','}'].join('\n')
 }
@@ -84,7 +84,7 @@ export default function Details({selection,initial,onClose}){
       }catch{setStatus('Download failed. Try Copy SVG.')}
       return
     }
-    const text=kind==='SVG'?svg:kind==='Data URL'?url:code
+    const text=kind==='SVG'?svg:kind==='Data URL'?url:kind==='Install command'?'pnpm add @caeracons/react':code
     try{
       await navigator.clipboard.writeText(text)
       setStatus(kind+' copied')
@@ -150,7 +150,7 @@ export default function Details({selection,initial,onClose}){
         </div>
         <pre tabIndex={0}><code>{code}</code></pre>
       </div>
-      <div className="detail-foot"><span>Requires the local <code>caeracons</code> package.</span><span role="status">{status}</span></div>
+      <div className="detail-foot"><button className="install-command" aria-label="Copy install command" onClick={()=>action('Install command')}><code>pnpm add @caeracons/react</code><Copy size={14}/></button><span role="status">{status}</span></div>
       {manual&&<textarea aria-label="Copy manually" readOnly value={manual} autoFocus onFocus={e=>e.target.select()}/>}
     </div>
   </dialog>

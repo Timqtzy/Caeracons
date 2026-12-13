@@ -60,3 +60,6 @@ body:has(.details[open]){overflow:hidden}
  .details .export-menu button{padding:10px}
 }
 @media(max-width:370px){.snippet-head svg,.detail-buttons .primary svg{display:none}}
+
+.detail-foot .install-command{display:inline-flex;align-items:center;gap:8px;padding:6px 9px;border:1px solid currentColor;border-radius:6px;font-size:12px}
+.detail-foot .install-command:hover{color:var(--ink)}
