@@ -24,7 +24,8 @@ strong{gap:9px;font-size:25px;font-weight:900;letter-spacing:-1.1px}
 .hero img{width:43%;height:100%;object-fit:contain;margin-right:2%}
 h1{font-size:clamp(38px,4.2vw,58px);letter-spacing:-.038em;line-height:1.12;font-weight:900;margin:0}
 p{font-size:clamp(15px,1.4vw,18px);color:#56516a;margin:12px 0 0;font-weight:600}
-.tools{gap:14px}
+.tools{gap:14px;flex-wrap:wrap}
+.effect{min-width:182px}
 label,.reset{height:48px;border:1px solid #e2e1e9;border-radius:13px;gap:11px;padding:0 16px;box-shadow:0 2px 3px #29204704}
 .search{flex:1;color:#908e9c;min-width:140px}
 .search input{width:0;flex:1;outline:0;color:#222031}
@@ -55,9 +56,9 @@ article:hover .save,.save:focus-visible,.save[aria-pressed=true]{opacity:1}
 .empty{text-align:center;padding:50px 0;color:var(--muted)}
 .empty button{margin:16px auto;color:var(--purple)}
 @media(hover:none){.save{opacity:1}}
-@media(max-width:950px){
+@media(max-width:1150px){
  .tools{flex-wrap:wrap;gap:10px}
- .search{flex-basis:60%}
+ .search{flex-basis:calc(100% - 360px)}
  .size{flex:1}
  input[type=range]{flex:1}
  .hero img{margin:0}
@@ -74,8 +75,8 @@ article:hover .save,.save:focus-visible,.save[aria-pressed=true]{opacity:1}
  .hero div{width:100%}
  h1{font-size:34px}
  p{max-width:290px;margin:6px auto 0;font-size:14px}
- .style{min-width:118px}
- .search{flex-basis:45%}
+ .style{min-width:0;flex:1 1 40%}
+ .search{flex-basis:100%}
  label,.reset{padding:0 10px;font-size:14px;height:43px;gap:6px}
  .style svg:first-child,.tabs span{display:none}
  .size{padding:0 7px;font-size:12px}

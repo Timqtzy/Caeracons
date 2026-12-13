@@ -1,9 +1,9 @@
 import React, {useRef, useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import ids from './library/catalog.json'
-import {VARIANTS, playSound, stopSound} from './library/runtime.js'
+import {EFFECTS, VARIANTS, playSound, stopSound} from './library/runtime.js'
 import {lazy,Suspense} from 'react'
-import {Search, X, Heart, LayoutGrid, Volume2, VolumeX, ChevronDown, Layers, Shuffle, Check, RotateCcw} from 'lucide-react'
+import {Search, X, Heart, LayoutGrid, Volume2, VolumeX, ChevronDown, Layers, WandSparkles, Shuffle, Check, RotateCcw} from 'lucide-react'
 import './style.css'
 
 const pageSize=80
@@ -25,7 +25,7 @@ function component({id,group}){
 }
 const colors = {Ink:'#262433',Violet:'#7956ec',Blue:'#3985f7',Mint:'#14ab87',Orange:'#fa8839',Pink:'#ed5887'}
 
-function Tile({item, saved, toggle, sound, variant, size, color}) {
+function Tile({item, saved, toggle, sound, variant, effect, size, color}) {
   const ref = useRef()
   const {name} = item
   const Icon=component(item)
@@ -33,7 +33,7 @@ function Tile({item, saved, toggle, sound, variant, size, color}) {
   return <article>
     <button className="tile" aria-label={'Play '+name} onClick={play}
       onPointerEnter={e=>{if(e.pointerType==='mouse') play()}}>
-      <span style={{color}}><Suspense fallback={null}><Icon key={variant} ref={ref} animation={true} animate="none" variant={variant} size={size} sound={sound} volume={0.65}/></Suspense></span>
+      <span style={{color}}><Suspense fallback={null}><Icon key={variant} ref={ref} animation={true} effect={effect} animate="none" variant={variant} size={size} sound={sound} volume={0.65}/></Suspense></span>
       <small title={name}>{name}</small>
     </button>
     <button className="save" aria-label={(saved?'Unsave ':'Save ')+name} aria-pressed={saved} onClick={toggle}>
@@ -58,6 +58,7 @@ function App(){
   const [saved,setSaved]=useState(()=>JSON.parse(localStorage.getItem('caeracons.saved')||'[]'))
   const [favorites,setFavorites]=useState(false)
   const [query,setQuery]=useState('')
+  const [effect,setEffect]=useState('auto')
   const [variant,setVariant]=useState('outline')
   const [size,setSize]=useState(36)
   const [color,setColor]=useState(colors.Ink)
@@ -110,10 +111,16 @@ function App(){
             {VARIANTS.map(v=><option key={v} value={v}>{v[0].toUpperCase()+v.slice(1)}</option>)}
           </select>
         </label>
+        <label className="style effect" title="Animation effect">
+          <WandSparkles/>{effect==='auto'?'Auto motion':effect==='none'?'No motion':effect}<ChevronDown size={16}/>
+          <select aria-label="Animation effect" value={effect} onChange={e=>setEffect(e.target.value)}>
+            {EFFECTS.map(v=><option key={v} value={v}>{v==='auto'?'Auto motion':v==='none'?'No motion':v[0].toUpperCase()+v.slice(1)}</option>)}
+          </select>
+        </label>
         <label className="size"><input type="range" min="20" max="56" step="2" aria-label="Icon size" value={size} onChange={e=>setSize(+e.target.value)} style={{'--progress':(size-20)/36*100+'%'}}/>{size}px</label>
         <div className="colors">{Object.entries(colors).map(([name,c])=>
           <button key={name} title={name} aria-label={name} aria-pressed={c===color} onClick={()=>setColor(c)} style={{background:c,color:c}}>{c===color&&<Check size={14} strokeWidth={3} color="white"/>}</button>)}</div>
-        <button className="reset" title="Reset appearance and order" aria-label="Reset appearance and order" onClick={()=>{setSize(36);setColor(colors.Ink);setVariant('outline');setOrder(catalog)}}><RotateCcw/></button>
+        <button className="reset" title="Reset appearance and order" aria-label="Reset appearance and order" onClick={()=>{setSize(36);setColor(colors.Ink);setVariant('outline');setEffect('auto');setOrder(catalog)}}><RotateCcw/></button>
       </section>
       <div className="tabs">
         <button aria-pressed={!favorites} onClick={()=>{setFavorites(false);setPage(0)}}><LayoutGrid/>All icons <b>{catalog.length.toLocaleString('en-US')}</b></button>
@@ -122,7 +129,7 @@ function App(){
       </div>
       {!!pages&&<Pager {...{current,pages,navigate,total:visible.length}}/>}
       <section className="grid" aria-label="Icons">
-        {visible.slice(current*pageSize,(current+1)*pageSize).map(item=><Tile key={item.id} {...{item,variant,size,sound,color}} saved={saved.includes(item.id)} toggle={()=>toggle(item.id)}/>)}
+        {visible.slice(current*pageSize,(current+1)*pageSize).map(item=><Tile key={item.id} {...{item,variant,effect,size,sound,color}} saved={saved.includes(item.id)} toggle={()=>toggle(item.id)}/>)}
       </section>
       {pages>1&&<Pager {...{current,pages,navigate,total:visible.length}}/>}
       {!visible.length&&<div className="empty">{favorites&&!saved.length?'Tap the heart on an icon to save it here.':'No icons found.'}

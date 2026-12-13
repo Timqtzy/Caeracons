@@ -1,8 +1,13 @@
 import type {ForwardRefExoticComponent, RefAttributes, SVGProps} from 'react'
+export type AnimationEffect = 'auto'|'ring'|'pulse'|'launch'|'snap'|'spin'|'left'|'right'|'drop'|'rise'|'groove'|'sparkle'|'sway'|'shake'|'flip'|'wiggle'|'bounce'|'tilt'|'pop'|'none'
+export declare const EFFECTS: readonly AnimationEffect[]
 export type Variant = 'outline'|'solid'|'duotone'|'tonal'|'glass'
 export interface IconData { id:string; name:string; body:string; solid:string|null; stroke:boolean }
 export interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'onPlay'> {
   animation?:boolean
+  effect?:AnimationEffect
+  /** Motion length in milliseconds. Defaults to the preset timing. */
+  duration?:number
   animate?:'hover'|'click'|'mount'|'none'
   sound?:boolean
   volume?:number

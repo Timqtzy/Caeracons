@@ -3,32 +3,41 @@ import {createElement as h,forwardRef,useEffect,useRef,useImperativeHandle,useId
 
 export const VARIANTS=['outline','solid','duotone','glass','tonal']
 const profiles=[
-  [/bell|alarm|phone|clock|notification/,['rotate(0)','rotate(24deg)','rotate(-20deg)','rotate(13deg)','rotate(-7deg)','rotate(0)'],740,0,0.55,'50% 15%'],
-  [/heart|pulse|health|medical/,['scale(1)','scale(1.24)','scale(.96)','scale(1.14)','scale(1)'],130,-45,.45],
-  [/rocket|plane|send|flight|airplane/,['none','translate(-6%,6%)','translate(23%,-23%)','none'],210,560,.54],
-  [/camera|flash|lightning|bolt|photo/,['none','scale(.84)','scale(1.12)','none'],1250,-850,.24],
-  [/spin|rotate|cycle|fan|refresh|settings|cog|gear|loader|wheel|windmill/,['rotate(0deg)','rotate(360deg)'],330,320,.68],
-  [/left|back|undo/,['none','translateX(-20%)','translateX(5%)','none'],540,-240,.35],
-  [/right|forward|redo|truck|bus|car-/,['none','translateX(20%)','translateX(-5%)','none'],300,300,.36],
-  [/down|download|drop|rain/,['none','translateY(20%)','translateY(-5%)','none'],620,-340,.4],
-  [/up|upload|balloon|cloud|bird/,['none','translateY(-24%)','translateY(4%)','none'],300,360,.42],
-  [/music|headphone|audio|speaker|microphone/,['none','rotate(-9deg) scale(1.1)','rotate(9deg)','none'],440,50,.48],
-  [/star|diamond|spark|gift|confetti|trophy/,['none','scale(.8) rotate(-14deg)','scale(1.2) rotate(12deg)','none'],880,400,.51],
-  [/leaf|tree|flower|plant|feather|wind/,['none','rotate(17deg)','rotate(-12deg)','none'],480,-120,.7,'50% 95%'],
-  [/lock|key|shield|door|safe/,['none','translateX(-7%)','translateX(7%)','translateX(-3%)','none'],215,-100,.28],
-  [/file|book|mail|message|folder|note/,['none','perspective(100px) rotateY(-40deg)','perspective(100px) rotateY(12deg)','none'],520,100,.38],
-  [/face|mood|animal|dog|cat|ghost|emoji|robot/,['none','rotate(-13deg)','rotate(11deg)','none'],335,200,.48],
-  [/./,['none','translateY(-15%) scale(1.08)','scale(1.08,.92)','none'],370,115,.42],
-  [/./,['none','rotate(-10deg) scale(.93)','rotate(8deg) scale(1.07)','none'],520,-190,.36],
-  [/./,['none','scale(.82)','scale(1.16)','none'],280,210,.33]
+  ['ring',/bell|alarm|phone|clock|notification/,['rotate(0)','rotate(24deg)','rotate(-20deg)','rotate(13deg)','rotate(-7deg)','rotate(0)'],740,0,0.55,'50% 15%'],
+  ['pulse',/heart|pulse|health|medical/,['scale(1)','scale(1.24)','scale(.96)','scale(1.14)','scale(1)'],130,-45,.45],
+  ['launch',/rocket|plane|send|flight|airplane/,['none','translate(-6%,6%)','translate(23%,-23%)','none'],210,560,.54],
+  ['snap',/camera|flash|lightning|bolt|photo/,['none','scale(.84)','scale(1.12)','none'],1250,-850,.24],
+  ['spin',/spin|rotate|cycle|fan|refresh|settings|cog|gear|loader|wheel|windmill/,['rotate(0deg)','rotate(360deg)'],330,320,.68],
+  ['left',/left|back|undo/,['none','translateX(-20%)','translateX(5%)','none'],540,-240,.35],
+  ['right',/right|forward|redo|truck|bus|car-/,['none','translateX(20%)','translateX(-5%)','none'],300,300,.36],
+  ['drop',/down|download|drop|rain/,['none','translateY(20%)','translateY(-5%)','none'],620,-340,.4],
+  ['rise',/up|upload|balloon|cloud|bird/,['none','translateY(-24%)','translateY(4%)','none'],300,360,.42],
+  ['groove',/music|headphone|audio|speaker|microphone/,['none','rotate(-9deg) scale(1.1)','rotate(9deg)','none'],440,50,.48],
+  ['sparkle',/star|diamond|spark|gift|confetti|trophy/,['none','scale(.8) rotate(-14deg)','scale(1.2) rotate(12deg)','none'],880,400,.51],
+  ['sway',/leaf|tree|flower|plant|feather|wind/,['none','rotate(17deg)','rotate(-12deg)','none'],480,-120,.7,'50% 95%'],
+  ['shake',/lock|key|shield|door|safe/,['none','translateX(-7%)','translateX(7%)','translateX(-3%)','none'],215,-100,.28],
+  ['flip',/file|book|mail|message|folder|note/,['none','perspective(100px) rotateY(-40deg)','perspective(100px) rotateY(12deg)','none'],520,100,.38],
+  ['wiggle',/face|mood|animal|dog|cat|ghost|emoji|robot/,['none','rotate(-13deg)','rotate(11deg)','none'],335,200,.48],
+  ['bounce',/./,['none','translateY(-15%) scale(1.08)','scale(1.08,.92)','none'],370,115,.42],
+  ['tilt',/./,['none','rotate(-10deg) scale(.93)','rotate(8deg) scale(1.07)','none'],520,-190,.36],
+  ['pop',/./,['none','scale(.82)','scale(1.16)','none'],280,210,.33]
 ]
+export const EFFECTS=Object.freeze(['auto', ...profiles.map(([name])=>name), 'none'])
+
 function cue(id){
   let seed=17
   for(const c of id) seed=(Math.imul(seed,31)+c.charCodeAt(0))>>>0
-  const index=profiles.findIndex(([pattern])=>pattern.test(id))
+  const index=profiles.findIndex(([,pattern])=>pattern.test(id))
   const group=index<15?index:15+seed%3
-  const [,frames,freq,sweep,seconds,origin='center']=profiles[group]
+  const [,,frames,freq,sweep,seconds,origin='center']=profiles[group]
   return {group,frames,origin,seconds:seconds*(.9+seed%201/1000),freq:freq*(.92+seed%161/1000),sweep,seed}
+}
+
+function motionFor(id,effect){
+  const preset=profiles.find(([name])=>name===effect)
+  if(!preset)return cue(id)
+  const [, ,frames, , ,seconds,origin='center']=preset
+  return {frames,seconds,origin}
 }
 
 let audio,voice
@@ -70,26 +79,27 @@ export function playSound({id},{volume=.55}={}){
 export function createIcon(data){
   const icon={...data,name:data.id[0].toUpperCase()+data.id.slice(1).replaceAll('-',' ')}
   const Icon=forwardRef(function CaeraIcon({
-    size=24,variant='outline',animation=false,animate='hover',sound=false,volume,title,onPlay,...props
+    size=24,variant='outline',animation=false,effect='auto',duration,animate='hover',sound=false,volume,title,onPlay,...props
   },ref){
     const svg=useRef(null),motion=useRef(null)
     const uid='caera'+useId().replace(/[^a-zA-Z0-9_-]/g,'')
     const stop=useCallback(()=>{motion.current?.cancel();motion.current=null},[])
+    const enabled=animation===true && effect!=='none'
     const play=useCallback(()=>{
       if(sound)playSound(icon,{volume})
-      if(animation===true && svg.current && !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+      if(enabled && svg.current && !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
         stop()
-        const {frames,origin,seconds}=cue(icon.id)
-        motion.current=svg.current.animate(frames.map(transform=>({transform,transformOrigin:origin})),{duration:seconds*1000,easing:'ease-in-out'})
+        const {frames,origin,seconds}=motionFor(icon.id,effect)
+        motion.current=svg.current.animate(frames.map(transform=>({transform,transformOrigin:origin})),{duration:Number.isFinite(duration)&&duration>0?duration:seconds*1000,easing:'ease-in-out'})
       }
-      if(animation||sound)onPlay?.()
-    },[animation,sound,volume,stop,onPlay])
+      if(enabled||sound)onPlay?.()
+    },[enabled,effect,duration,sound,volume,stop,onPlay])
     useImperativeHandle(ref,()=>({play,stop,get element(){return svg.current}}),[play,stop])
     const last=useRef(play)
     last.current=play
     useEffect(()=>{
-      if(!animation)stop()
-      if(!(animation||sound)||animate==='none')return
+      if(!enabled)stop()
+      if(!(enabled||sound)||animate==='none')return
       const target=svg.current.closest('button,a,label,[role=button]')||svg.current
       const run=e=>{if(e?.type!=='focusin'||target.matches(':focus-visible'))last.current()}
       if(animate==='mount'){
@@ -99,8 +109,8 @@ export function createIcon(data){
       const events=animate==='click'?['click']:['pointerenter','focusin']
       events.forEach(e=>target.addEventListener(e,run))
       return ()=>events.forEach(e=>target.removeEventListener(e,run))
-    },[animate,animation,sound,stop])
-    useEffect(()=>stop,[stop])
+    },[animate,enabled,sound,stop,effect,duration])
+    useEffect(()=>stop,[stop,effect,duration])
     const gradient=variant==='glass'||variant==='duotone'||variant==='tonal'
     const opacity=variant==='glass'?.22:variant==='duotone'?.42:.64
     const split=variant==='duotone'?'50%':'0%'
