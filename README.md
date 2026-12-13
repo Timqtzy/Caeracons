@@ -12,7 +12,7 @@ Open **Docs** in the playground for searchable instructions, copyable examples a
 
 ## Install in a React app
 
-With React 18 or later, run `pnpm add @caeracons/react`, `npm install @caeracons/react` or `yarn add @caeracons/react`. To test local changes, run `npm pack ./library` in this checkout and install the resulting archive in your app with `pnpm add /path/to/caeracons-react-0.1.0.tgz`.
+With React 18 or later, run `pnpm add @caeracons/react`, `npm install @caeracons/react` or `yarn add @caeracons/react`. To test local changes, run `npm pack ./library` in this checkout and install the resulting archive in your app with `pnpm add /path/to/caeracons-react-0.1.1.tgz`.
 
 ## Run locally
 
