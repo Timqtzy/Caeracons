@@ -2,11 +2,11 @@ import React, {useState} from 'react'
 import {ArrowLeftRight, Bookmark, Check, RotateCcw, X} from 'lucide-react'
 import './palette.css'
 
-export const initialPair=['#262433','#ffffff']
+export const initialPair=['#111111','#ffffff']
 const themes=[
-  ['Midnight','#c4b5fd','#191631'],['Lagoon','#5eead4','#083344'],
-  ['Citrus','#fded77','#283717'],['Peach','#9a3412','#ffedd5'],
-  ['Berry','#a01452','#fce7f3'],['Frost','#1459ab','#e0f2fe']
+  ['Midnight','#ffffff','#111111'],['Graphite','#eeeeee','#404040'],
+  ['Ash','#f5f5f5','#666666'],['Stone','#222222','#cccccc'],
+  ['Mist','#444444','#eeeeee'],['Paper','#111111','#ffffff']
 ]
 const storageKey='caeracons.palettes'
 const isHex=value=>/^#[a-f0-9]{6}$/i.test(value)
@@ -24,7 +24,7 @@ function luminance(hex){
   return .2126*r+.7152*g+.0722*b
 }
 export function readableInk(hex){
-  return luminance(hex)>.179?'#111119':'#ffffff'
+  return luminance(hex)>.179?'#111111':'#ffffff'
 }
 function ColorField({name,value,change}){
   const [draft,setDraft]=useState(null)
@@ -95,10 +95,10 @@ export default function Palette({pair,apply,close}){
 }
 
 const glassPresets=[
-  ['Glacier','#67e8f9','#4338ca'],
-  ['Orchid','#f9a8d4','#7c3aed'],
-  ['Sunset','#fde047','#e11d48'],
-  ['Jade','#99f6e4','#047857']
+  ['Glacier','#dddddd','#111111'],
+  ['Smoke','#aaaaaa','#000000'],
+  ['Pearl','#ffffff','#777777'],
+  ['Silver','#333333','#dddddd']
 ]
 
 export function GlassColors({config,setConfig,base,background,setBackground}){

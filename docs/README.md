@@ -77,7 +77,7 @@ export default function Favorites() {
 }
 ~~~
 
-In the playground, use the rainbow **+** to pick icon and background colors, enter hex values, swap them or save a pair. The contrast readout compares the two selected colors. Gradients and transparency can change the visible contrast.
+In the playground, use **Color** to pick icon and background colors, enter hex values, swap them or save a pair. The contrast readout compares the two selected colors. Gradients and transparency can change the visible contrast.
 
 ### Glass gradients
 

@@ -1,9 +1,9 @@
-import React, {useRef, useState} from 'react'
+import React, {useEffect, useRef, useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import ids from './library/catalog.json'
 import {EFFECTS, VARIANTS, playSound, stopSound} from './library/runtime.js'
 import {lazy,Suspense} from 'react'
-import {Search, X, Heart, LayoutGrid, Volume2, VolumeX, ChevronDown, Layers, WandSparkles, Shuffle, Check, Plus, RotateCcw} from 'lucide-react'
+import {Search, X, Heart, LayoutGrid, Volume2, VolumeX, ChevronDown, Layers, WandSparkles, Shuffle, ChevronLeft, ChevronRight, ArrowUpRight, RotateCcw} from 'lucide-react'
 import './style.css'
 import Details from './Details.jsx'
 import Palette, {initialPair,readableInk,GlassColors} from './Palette.jsx'
@@ -25,7 +25,7 @@ function component({id,group}){
   if(!components.has(id))components.set(id,lazy(async()=>({default:(await load(group)).get(id).Icon})))
   return components.get(id)
 }
-const colors = {Ink:'#262433',Violet:'#7956ec',Blue:'#3985f7',Mint:'#14ab87',Orange:'#fa8839',Pink:'#ed5887'}
+
 
 function Tile({item,open, saved, toggle, sound, variant, effect, size, glass}) {
   const ref = useRef()
@@ -47,11 +47,11 @@ function Tile({item,open, saved, toggle, sound, variant, effect, size, glass}) {
 function Pager({current,pages,navigate,total}){
   return <div className="pager">
     <span aria-live="polite">{current*pageSize+1}–{Math.min(total,(current+1)*pageSize)} of {total.toLocaleString('en-US')}</span>
-    <button disabled={!current} onClick={()=>navigate(current-1)}>Previous</button>
+    <button disabled={!current} onClick={()=>navigate(current-1)} aria-label="Previous page"><ChevronLeft/></button>
     <select aria-label="Page" value={current} onChange={e=>navigate(+e.target.value)}>
       {Array.from({length:pages},(_,i)=><option key={i} value={i}>Page {i+1}</option>)}
     </select>
-    <button disabled={current+1>=pages} onClick={()=>navigate(current+1)}>Next</button>
+    <button disabled={current+1>=pages} onClick={()=>navigate(current+1)} aria-label="Next page"><ChevronRight/></button>
   </div>
 }
 
@@ -72,16 +72,20 @@ function App(){
   const [glass,setGlass]=useState({})
   const isGlass=variant==='glass'
   const pair=isGlass?[glass.base??regular[0],regular[1]]:regular
-  function setPair(next){
-    if(!isGlass){setRegular(next);return}
-    setGlass(g=>({...g,base:next[0]}))
-    setRegular(([fg])=>[fg,next[1]])
-  }
   const [color,background]=pair
   const [editing,setEditing]=useState(false)
   const paletteButton=useRef(null)
   const [order,setOrder]=useState(catalog)
   const input=useRef()
+  useEffect(()=>{
+    function focusSearch(event){
+      if(event.key!=='/'||event.altKey||event.metaKey||event.ctrlKey||document.querySelector('dialog[open]')||event.target.closest('input,select,textarea,[contenteditable]'))return
+      event.preventDefault()
+      input.current.focus()
+    }
+    window.addEventListener('keydown',focusSearch)
+    return ()=>window.removeEventListener('keydown',focusSearch)
+  },[])
   const [page,setPage]=useState(0)
   const visible=order.filter(icon=>(!favorites||saved.includes(icon.id)) &&
     [icon.name,icon.id].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
@@ -110,19 +114,23 @@ function App(){
     setSound(!sound)
   }
   return <>
-    <header><nav><strong><img src="/mark.svg" alt="" width="38"/>Caeracons</strong><a className="docs-link" href="/docs/">Docs</a>
+    <header><nav><strong><img src="/mark.svg" alt="" width="31"/>Caeracons</strong>
+      <a className="active-link" href="/" aria-current="page">Icons</a>
+      <a className="docs-link" href="/docs/">Docs</a>
+      <a className="repo-link" href="https://github.com/Timqtzy/Caeracons" target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={15}/></a>
       <button className="sound" aria-pressed={sound} onClick={toggleSound}>
         {sound?<Volume2/>:<VolumeX/>}Sound {sound?'on':'off'}<i/>
       </button>
     </nav></header>
     <main>
       <section className="hero">
-        <div><h1>Icon playground<span>.</span></h1>
-        <p>Hover to animate. Click or tap an icon to preview and copy code.</p></div>
+        <div><h1>Icon library</h1>
+        <p>Explore 10,000 animated icons with optional sound. <span>Click an icon to customize and export.</span></p></div>
         <img src="/play.svg" alt=""/>
       </section>
       <section className="tools" aria-label="Customize icons">
         <label className="search"><Search/><input ref={input} type="text" placeholder="Search icons..." aria-label="Search icons" value={query} onChange={e=>{setPage(0);setQuery(e.target.value)}} onKeyDown={e=>{if(e.key==='Escape')setQuery('');setPage(0)}}/>
+        {!query&&<kbd>/</kbd>}
         {query&&<button aria-label="Clear search" onClick={()=>{setQuery('');setPage(0);input.current.focus()}}><X/></button>}</label>
         <label className="style"><Layers/>{variant}<ChevronDown size={16}/>
           <select aria-label="Icon style" value={variant} onChange={e=>setVariant(e.target.value)}>
@@ -136,24 +144,23 @@ function App(){
           </select>
         </label>
         <label className="size"><input type="range" min="20" max="56" step="2" aria-label="Icon size" value={size} onChange={e=>setSize(+e.target.value)} style={{'--progress':(size-20)/36*100+'%'}}/>{size}px</label>
-        <div className="colors">{Object.entries(colors).map(([name,c])=>
-          <button key={name} title={name} aria-label={name} aria-pressed={c===color} onClick={()=>setPair([c,background])} style={{background:c,color:c}}>{c===color&&<Check size={14} strokeWidth={3} color="white"/>}</button>)}
-          {!isGlass&&<button className="custom-colors" title="Preview colors" aria-label="Preview colors" ref={paletteButton}
-            aria-expanded={editing} aria-controls="preview-colors" onClick={()=>setEditing(!editing)}>
-            <Plus size={16} strokeWidth={3}/>
-          </button>}
-        </div>
+        {!isGlass&&<button className="custom-colors" title="Preview colors" aria-label="Preview colors" ref={paletteButton}
+          aria-expanded={editing} aria-controls="preview-colors" onClick={()=>setEditing(!editing)}>
+          <i style={{background:color}}/>Color<ChevronDown size={16}/>
+        </button>}
         <button className="reset" title="Reset appearance and order" aria-label="Reset appearance and order" onClick={()=>{setSize(36);setRegular(initialPair);setGlass({});setVariant('outline');setEffect('auto');setOrder(catalog)}}><RotateCcw/></button>
       </section>
       {isGlass&&<GlassColors config={glass} setConfig={setGlass} base={color} background={background}
         setBackground={bg=>setRegular(([fg])=>[fg,bg])}/>}
-      {!isGlass&&editing&&<Palette pair={pair} apply={setPair} close={()=>{setEditing(false);paletteButton.current.focus()}}/>}
+      {!isGlass&&editing&&<Palette pair={pair} apply={setRegular} close={()=>{setEditing(false);paletteButton.current.focus()}}/>}
+      <div className="collection-bar">
       <div className="tabs">
         <button aria-pressed={!favorites} onClick={()=>{setFavorites(false);setPage(0)}}><LayoutGrid/>All icons <b>{catalog.length.toLocaleString('en-US')}</b></button>
         <button aria-pressed={favorites} onClick={()=>{setFavorites(true);setPage(0)}}><Heart/>Favorites <b>{saved.length}</b></button>
         <button title="Shuffle" aria-label="Shuffle" disabled={visible.length<2} onClick={shuffle}><Shuffle/><span>Shuffle</span></button>
       </div>
       {!!pages&&<Pager {...{current,pages,navigate,total:visible.length}}/>}
+      </div>
       <section className="grid" aria-label="Icons" style={{'--ink':color,'--paper':background,'--caption':readableInk(background)}}>
         {visible.slice(current*pageSize,(current+1)*pageSize).map(item=><Tile key={item.id} open={open} {...{item,variant,effect,size,sound,glass:isGlass?glass:undefined}} saved={saved.includes(item.id)} toggle={()=>toggle(item.id)}/>)}
       </section>

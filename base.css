@@ -1,0 +1,4 @@
+@font-face{font-family:Geist;src:url('@fontsource-variable/geist/files/geist-latin-wght-normal.woff2');font-weight:100 900;font-display:swap}
+:root{color-scheme:light;accent-color:#111}
+::selection{background:#171717;color:white}
+:focus-visible{outline:2px solid #777;outline-offset:3px}

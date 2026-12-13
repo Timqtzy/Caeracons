@@ -1,6 +1,6 @@
 {
   "dependencies": {
-    "@fontsource-variable/nunito-sans": "^5.3.1",
+    "@fontsource-variable/geist": "^5.3.1",
     "caeracons": "workspace:*",
     "lucide-react": "^1.91.0",
     "react": "^19.3.1",
