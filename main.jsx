@@ -1,28 +1,56 @@
 import React, {useRef, useState} from 'react'
 import {createRoot} from 'react-dom/client'
-import * as icons from 'caeracons'
-import {VARIANTS, playSound, stopSound} from 'jiggicons'
+import ids from './library/catalog.json'
+import {VARIANTS, playSound, stopSound} from './library/runtime.js'
+import {lazy,Suspense} from 'react'
 import {Search, X, Heart, LayoutGrid, Volume2, VolumeX, ChevronDown, Layers, Shuffle, Check, RotateCcw} from 'lucide-react'
 import './style.css'
 
-const first = 'Bell Heart Rocket Ghost Camera Headphones Star Gift Airplane EmojiLaugh Bot Flash Leaf MusicNote2 Balloon Confetti'.split(' ')
-const catalog = [...new Set([...first, ...Object.keys(icons)])].map(key=>icons[key]).filter(i=>i.icon)
+const pageSize=80
+const groups=import.meta.glob('./library/generated/*.js')
+const pending=new Map()
+function load(group){
+  if(!pending.has(group))pending.set(group,groups['./library/generated/'+group+'.js']().then(mod=>
+    new Map(Object.values(mod).map(Icon=>[Icon.icon.id,Icon]))))
+  return pending.get(group)
+}
+const catalog=ids.map((id,i)=>({
+  id,name:id[0].toUpperCase()+id.slice(1).replaceAll('-',' '),
+  group:Math.floor(i/pageSize)
+}))
+const components=new Map()
+function component({id,group}){
+  if(!components.has(id))components.set(id,lazy(async()=>({default:(await load(group)).get(id)})))
+  return components.get(id)
+}
 const colors = {Ink:'#262433',Violet:'#7956ec',Blue:'#3985f7',Mint:'#14ab87',Orange:'#fa8839',Pink:'#ed5887'}
 
-function Tile({Icon, saved, toggle, sound, variant, size, color}) {
+function Tile({item, saved, toggle, sound, variant, size, color}) {
   const ref = useRef()
-  const {name} = Icon.icon
-  const play = () => ref.current.play()
+  const {name} = item
+  const Icon=component(item)
+  const play = () => ref.current?.play()
   return <article>
     <button className="tile" aria-label={'Play '+name} onClick={play}
       onPointerEnter={e=>{if(e.pointerType==='mouse') play()}}>
-      <span style={{color}}><Icon key={variant} ref={ref} animation={true} animate="none" variant={variant} size={size} sound={sound} volume={0.65}/></span>
-      {name}
+      <span style={{color}}><Suspense fallback={null}><Icon key={variant} ref={ref} animation={true} animate="none" variant={variant} size={size} sound={sound} volume={0.65}/></Suspense></span>
+      <small title={name}>{name}</small>
     </button>
     <button className="save" aria-label={(saved?'Unsave ':'Save ')+name} aria-pressed={saved} onClick={toggle}>
       <Heart size={16} fill={saved?'currentColor':'none'}/>
     </button>
   </article>
+}
+
+function Pager({current,pages,navigate,total}){
+  return <div className="pager">
+    <span aria-live="polite">{current*pageSize+1}–{Math.min(total,(current+1)*pageSize)} of {total.toLocaleString('en-US')}</span>
+    <button disabled={!current} onClick={()=>navigate(current-1)}>Previous</button>
+    <select aria-label="Page" value={current} onChange={e=>navigate(+e.target.value)}>
+      {Array.from({length:pages},(_,i)=><option key={i} value={i}>Page {i+1}</option>)}
+    </select>
+    <button disabled={current+1>=pages} onClick={()=>navigate(current+1)}>Next</button>
+  </div>
 }
 
 function App(){
@@ -35,8 +63,15 @@ function App(){
   const [color,setColor]=useState(colors.Ink)
   const [order,setOrder]=useState(catalog)
   const input=useRef()
-  const visible=order.filter(({icon})=>(!favorites||saved.includes(icon.id)) &&
-    [icon.name,icon.category,icon.id].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
+  const [page,setPage]=useState(0)
+  const visible=order.filter(icon=>(!favorites||saved.includes(icon.id)) &&
+    [icon.name,icon.id].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
+  const pages=Math.ceil(visible.length/pageSize)
+  const current=Math.max(0,Math.min(page,pages-1))
+  function navigate(index){
+    setPage(index)
+    document.querySelector('.tools').scrollIntoView({block:'start'})
+  }
   function toggle(id){
     const next=saved.includes(id)?saved.filter(s=>s!==id):[...saved,id]
     localStorage.setItem('caeracons.saved',JSON.stringify(next))
@@ -48,11 +83,11 @@ function App(){
       const j=Math.floor(Math.random()*(i+1))
       ;[next[i],next[j]]=[next[j],next[i]]
     }
-    setOrder(next)
+    setOrder(next);setPage(0)
   }
   function toggleSound(){
     if(sound) stopSound()
-    else playSound(icons.Bell.icon,{variant,volume:0.5})
+    else playSound({id:'bell'},{variant,volume:0.5})
     setSound(!sound)
   }
   return <>
@@ -68,8 +103,8 @@ function App(){
         <img src="/play.svg" alt=""/>
       </section>
       <section className="tools" aria-label="Customize icons">
-        <label className="search"><Search/><input ref={input} type="text" placeholder="Search icons..." aria-label="Search icons" value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Escape')setQuery('')}}/>
-        {query&&<button aria-label="Clear search" onClick={()=>{setQuery('');input.current.focus()}}><X/></button>}</label>
+        <label className="search"><Search/><input ref={input} type="text" placeholder="Search icons..." aria-label="Search icons" value={query} onChange={e=>{setPage(0);setQuery(e.target.value)}} onKeyDown={e=>{if(e.key==='Escape')setQuery('');setPage(0)}}/>
+        {query&&<button aria-label="Clear search" onClick={()=>{setQuery('');setPage(0);input.current.focus()}}><X/></button>}</label>
         <label className="style"><Layers/>{variant}<ChevronDown size={16}/>
           <select aria-label="Icon style" value={variant} onChange={e=>setVariant(e.target.value)}>
             {VARIANTS.map(v=><option key={v} value={v}>{v[0].toUpperCase()+v.slice(1)}</option>)}
@@ -81,15 +116,17 @@ function App(){
         <button className="reset" title="Reset appearance and order" aria-label="Reset appearance and order" onClick={()=>{setSize(36);setColor(colors.Ink);setVariant('outline');setOrder(catalog)}}><RotateCcw/></button>
       </section>
       <div className="tabs">
-        <button aria-pressed={!favorites} onClick={()=>setFavorites(false)}><LayoutGrid/>All icons <b>{catalog.length}</b></button>
-        <button aria-pressed={favorites} onClick={()=>setFavorites(true)}><Heart/>Favorites <b>{saved.length}</b></button>
+        <button aria-pressed={!favorites} onClick={()=>{setFavorites(false);setPage(0)}}><LayoutGrid/>All icons <b>{catalog.length.toLocaleString('en-US')}</b></button>
+        <button aria-pressed={favorites} onClick={()=>{setFavorites(true);setPage(0)}}><Heart/>Favorites <b>{saved.length}</b></button>
         <button title="Shuffle" aria-label="Shuffle" disabled={visible.length<2} onClick={shuffle}><Shuffle/><span>Shuffle</span></button>
       </div>
+      {!!pages&&<Pager {...{current,pages,navigate,total:visible.length}}/>}
       <section className="grid" aria-label="Icons">
-        {visible.map(Icon=><Tile key={Icon.icon.id} {...{Icon,variant,size,sound,color}} saved={saved.includes(Icon.icon.id)} toggle={()=>toggle(Icon.icon.id)}/>)}
+        {visible.slice(current*pageSize,(current+1)*pageSize).map(item=><Tile key={item.id} {...{item,variant,size,sound,color}} saved={saved.includes(item.id)} toggle={()=>toggle(item.id)}/>)}
       </section>
+      {pages>1&&<Pager {...{current,pages,navigate,total:visible.length}}/>}
       {!visible.length&&<div className="empty">{favorites&&!saved.length?'Tap the heart on an icon to save it here.':'No icons found.'}
-        <button onClick={()=>{setFavorites(false);setQuery('')}}>Show all icons</button></div>}
+        <button onClick={()=>{setFavorites(false);setQuery('');setPage(0)}}>Show all icons</button></div>}
     </main>
   </>
 }
