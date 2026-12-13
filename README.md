@@ -23,13 +23,19 @@ import { Bell } from 'caeracons'
 export function Notifications({ soundEnabled = false }) {
   return (
     <button aria-label="Notifications">
-      <Bell animation={true} animate="click" size={32} sound={soundEnabled} />
+      <Bell animation={true} effect="bounce" duration={450} animate="click" size={32} sound={soundEnabled} />
     </button>
   )
 }
 ```
 
 Use `animation` and `sound` independently. The `animate` prop selects the trigger. It accepts `hover` (default), `click`, `mount` or `none`. Browsers may block audio until a user interacts with the page.
+
+### Animation effects
+
+Enable motion with `animation={true}`. Use `effect="auto"` (default) for the icon's own motion, or choose a preset from the playground. The optional `duration` is a positive number in milliseconds. The trigger, sound and motion are independent. Choosing `effect="none"` suppresses motion and keeps sound available. Reduced-motion preferences take priority.
+
+Available presets include ring, pulse, launch, snap, spin, left, right, drop, rise, groove, sparkle, sway, shake, flip, wiggle, bounce, tilt, pop. Import `EFFECTS` for the complete list including auto and none.
 
 ## Verification
 
