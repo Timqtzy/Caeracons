@@ -1,3 +1,4 @@
+import {paletteKey,isHex,loadPairs} from './preferences.js'
 import React, {useState} from 'react'
 import {ArrowLeftRight, Bookmark, Check, RotateCcw, X} from 'lucide-react'
 import './palette.css'
@@ -8,14 +9,6 @@ const themes=[
   ['Ash','#f5f5f5','#666666'],['Stone','#222222','#cccccc'],
   ['Mist','#444444','#eeeeee'],['Paper','#111111','#ffffff']
 ]
-const storageKey='caeracons.palettes'
-const isHex=value=>/^#[a-f0-9]{6}$/i.test(value)
-function loadPairs(){
-  try{
-    const items=JSON.parse(localStorage.getItem(storageKey))
-    return items.filter(p=>Array.isArray(p)&&p.length===2&&p.every(isHex))
-  }catch{return []}
-}
 function luminance(hex){
   const [r,g,b]=hex.slice(1).match(/../g).map(part=>{
     const v=parseInt(part,16)/255
@@ -65,7 +58,7 @@ export default function Palette({pair,apply,close}){
   function toggle(){
     const next=stored?saved.filter(p=>!active(p)):[pair,...saved]
     try{
-      localStorage.setItem(storageKey,JSON.stringify(next))
+      localStorage.setItem(paletteKey,JSON.stringify(next))
       setSaved(next)
       setError(false)
     }catch{setError(true)}

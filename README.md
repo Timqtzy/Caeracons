@@ -35,9 +35,12 @@ Forward `/api/viewers` to the local service. For example, add this inside your N
 
 ```nginx
 location = /api/viewers {
+    proxy_set_header X-Real-IP $remote_addr;
     proxy_pass http://127.0.0.1:8787;
 }
 ```
+
+The counter allows 30 page loads per client and 3,000 overall per minute per process. It returns HTTP 429 above either limit. Only enable `TRUST_LOCAL_PROXY=1` when the local proxy overwrites `X-Real-IP` as shown above. Otherwise the service uses the direct connection address, so proxied visitors share one limit. Client addresses are held in memory until the next window resets and never saved in SQLite.
 
 The counter stays hidden on static hosting without this endpoint. Apps using the React package make no counting requests.
 

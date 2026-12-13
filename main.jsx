@@ -1,3 +1,4 @@
+import {loadFavorites,saveFavorites} from './preferences.js'
 import {ThemeButton,useTheme} from './Theme.jsx'
 import PageViews from './PageViews.jsx'
 import React, {useEffect, useRef, useState} from 'react'
@@ -64,7 +65,7 @@ function App(){
     setSelection(group.get(item.id))
   }
   const [sound,setSound]=useState(false)
-  const [saved,setSaved]=useState(()=>JSON.parse(localStorage.getItem('caeracons.saved')||'[]'))
+  const [saved,setSaved]=useState(()=>loadFavorites(ids))
   const [favorites,setFavorites]=useState(false)
   const [query,setQuery]=useState('')
   const [effect,setEffect]=useState('auto')
@@ -91,7 +92,7 @@ function App(){
     return ()=>window.removeEventListener('keydown',focusSearch)
   },[])
   const [page,setPage]=useState(0)
-  const visible=order.filter(icon=>(!favorites||saved.includes(icon.id)) &&
+  const visible=order.filter(icon=>(!favorites||saved.has(icon.id)) &&
     [icon.name,icon.id].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
   const pages=Math.ceil(visible.length/pageSize)
   const current=Math.max(0,Math.min(page,pages-1))
@@ -100,8 +101,9 @@ function App(){
     document.querySelector('.tools').scrollIntoView({block:'start'})
   }
   function toggle(id){
-    const next=saved.includes(id)?saved.filter(s=>s!==id):[...saved,id]
-    localStorage.setItem('caeracons.saved',JSON.stringify(next))
+    const next=new Set(saved)
+    if(!next.delete(id))next.add(id)
+    saveFavorites(next)
     setSaved(next)
   }
   function shuffle(){
@@ -161,16 +163,16 @@ function App(){
       <div className="collection-bar">
       <div className="tabs">
         <button aria-pressed={!favorites} onClick={()=>{setFavorites(false);setPage(0)}}><LayoutGrid/>All icons <b>{catalog.length.toLocaleString('en-US')}</b></button>
-        <button aria-pressed={favorites} onClick={()=>{setFavorites(true);setPage(0)}}><Heart/>Favorites <b>{saved.length}</b></button>
+        <button aria-pressed={favorites} onClick={()=>{setFavorites(true);setPage(0)}}><Heart/>Favorites <b>{saved.size}</b></button>
         <button title="Shuffle" aria-label="Shuffle" disabled={visible.length<2} onClick={shuffle}><Shuffle/><span>Shuffle</span></button>
       </div>
       {!!pages&&<Pager {...{current,pages,navigate,total:visible.length}}/>}
       </div>
       <section className="grid" aria-label="Icons" style={{'--ink':color,'--paper':background,'--caption':readableInk(background)}}>
-        {visible.slice(current*pageSize,(current+1)*pageSize).map(item=><Tile key={item.id} open={open} {...{item,variant,effect,size,sound,glass:isGlass?glass:undefined}} saved={saved.includes(item.id)} toggle={()=>toggle(item.id)}/>)}
+        {visible.slice(current*pageSize,(current+1)*pageSize).map(item=><Tile key={item.id} open={open} {...{item,variant,effect,size,sound,glass:isGlass?glass:undefined}} saved={saved.has(item.id)} toggle={()=>toggle(item.id)}/>)}
       </section>
       {pages>1&&<Pager {...{current,pages,navigate,total:visible.length}}/>}
-      {!visible.length&&<div className="empty">{favorites&&!saved.length?'Tap the heart on an icon to save it here.':'No icons found.'}
+      {!visible.length&&<div className="empty">{favorites&&!saved.size?'Tap the heart on an icon to save it here.':'No icons found.'}
         <button onClick={()=>{setFavorites(false);setQuery('');setPage(0)}}>Show all icons</button></div>}
     </main>
     {selection&&<Details selection={selection} initial={{variant,color,background,include:!!customPair&&background!=='#ffffff',size,effect,sound,glass}}
